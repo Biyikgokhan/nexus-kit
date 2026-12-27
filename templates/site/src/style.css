@@ -1,2 +1,37 @@
-*{box-sizing:border-box}body{margin:0;background:#131a1c;color:#eeeade;font:16px/1.6 system-ui,sans-serif}header,footer{padding:28px clamp(20px,5vw,80px)}h1{font-size:clamp(40px,6vw,78px);line-height:1;margin:15px 0;letter-spacing:-.05em}.eyebrow{font-size:11px;letter-spacing:.2em;color:#acd6ba}main{display:grid;grid-template-columns:1fr 300px;border-block:1px solid #374442}#world{height:65vh;min-height:350px}canvas{display:block;width:100%;height:100%}aside{padding:28px;border-left:1px solid #374442}a{display:block;color:#bde7c8;margin:14px 0;overflow-wrap:anywhere}button{font:inherit;color:inherit;background:#294438;padding:10px 15px;border:1px solid #728b76;border-radius:3px;cursor:pointer;min-height:44px}a:focus-visible,button:focus-visible{outline:3px solid #f5a76a;outline-offset:4px}footer{font-size:12px;color:#aab8ae}#status{font-size:13px}@media(max-width:760px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid #374442}#world{height:50vh}}
-select{font:inherit;background:#173b2d;color:#eee6ce;border:1px solid #496654;border-radius:.5rem;padding:.4rem .6rem}
+/* SPDX-License-Identifier: Apache-2.0 */
+*{box-sizing:border-box}
+body{margin:0;background:#111d20;color:#faf0db;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer{padding:24px clamp(20px,4vw,72px)}
+h1{font:normal clamp(40px,5vw,76px)/1.04 Georgia,serif;letter-spacing:-.05em;margin:12px 0}
+p{margin:8px 0}#story{max-width:76ch;color:#c9d3ca}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:.18em;color:#ffb778}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,30vw,430px);border-block:1px solid #374442}
+#stage{position:relative;align-self:start;background:radial-gradient(ellipse at 50% 56%,#42635e,#1c3032 70%)}
+#world{height:clamp(470px,66vh,850px)}
+canvas{display:block;width:100%;height:100%}
+#controls{position:absolute;bottom:16px;width:100%;text-align:center}
+aside{padding:clamp(20px,2.4vw,38px);border-left:1px solid #374442}
+#stage[hidden]+aside{grid-column:1/-1;max-width:760px}
+#objects{margin-bottom:24px}
+#choices{display:flex;flex-wrap:wrap;gap:6px}
+#detail{margin-top:15px;border-left:2px solid #ffb778;padding:4px 16px;color:#deded3}
+small{display:block;color:#ffca99}
+a{display:block;color:#bde7cf;margin:12px 0;font-size:14px;text-underline-offset:4px}
+button,select{font:inherit;font-size:14px;font-weight:550;color:inherit;background:#1f3537;border:1px solid #52716f;padding:9px 13px;border-radius:6px;cursor:pointer;min-height:44px}
+button:hover,button[aria-pressed=true]{background:#ffb778;color:#142020}
+#steps button{font-size:18px;min-width:44px}
+select{float:right;margin-left:12px}
+:focus-visible{outline:3px solid #f5a76a;outline-offset:3px}
+#world:focus-visible{outline-offset:-4px}
+footer,#status{font-size:13px;color:#aab8ae}
+#model{margin-top:10px;background:transparent}
+@media(max-width:760px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{border-left:0;border-top:1px solid #374442}
+  #world{height:clamp(320px,45svh,540px)}
+  #controls{bottom:8px}
+  header{padding-block:15px}
+  header .eyebrow{font-size:9px;max-width:70%}
+  #story{font-size:14px}
+  #steps button{padding:6px}
+}

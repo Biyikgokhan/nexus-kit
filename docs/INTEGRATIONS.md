@@ -4,6 +4,8 @@ No AI account or API key is needed to use the wizard or starter. AI is optional;
 
 ## Codex
 
+For a new room, open this checkout and ask Codex to use [nexus-place](../plugins/nexus-interlink/skills/nexus-place/SKILL.md). [Your first room](FIRST-ROOM.md) includes a prompt, the local preview command and a verification checklist. The skill maps ordinary language to JSON. The CLI validates and builds locally.
+
 After initializing a place, run the kit CLI from that place directory:
 
 ```sh

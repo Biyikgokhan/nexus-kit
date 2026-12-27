@@ -1,6 +1,8 @@
 # Nexus Kit quick start
 
-1. Open the [live English wizard](https://gokhanbiyik.com/nexus-kit/?lang=en).
+For a walkable room from plain text or a local JSON example, start with [Your first room](../FIRST-ROOM.md). The hosted wizard may run an earlier build.
+
+1. Open the [live English wizard](https://biyikgokhan.com/nexus-kit/?lang=en).
 2. Edit identity, room and links. Reference photos stay in browser memory and are excluded from export.
 3. Download **Ready-to-publish site ZIP**. No Node/npm is required for this path.
 4. Extract and upload its contents to your own HTTPS website's root, including hidden .well-known/. Follow START-HERE.txt. You provide the domain and hosting.

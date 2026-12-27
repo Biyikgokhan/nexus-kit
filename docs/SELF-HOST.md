@@ -38,7 +38,7 @@ To make this visible alongside a Three.js canvas, copy the following into your p
 
 ```html
 <nav aria-label="Independent creative places">
-  <a href="https://gokhanbiyik.com/nexus-kit/?lang=en" rel="noreferrer">
+  <a href="https://biyikgokhan.com/nexus-kit/?lang=en" rel="noreferrer">
     Explore Nexus · build your own place
   </a>
   <span aria-hidden="true"> · </span>
@@ -58,7 +58,7 @@ Three.js canvas'ının yanında görünmesi için aşağıdaki örneği sayfanı
 
 ```html
 <nav aria-label="Bağımsız yaratıcı mekânlar">
-  <a href="https://gokhanbiyik.com/nexus-kit/" rel="noreferrer">
+  <a href="https://biyikgokhan.com/nexus-kit/" rel="noreferrer">
     Nexus'u keşfet · kendi mekânını kur
   </a>
   <span aria-hidden="true"> · </span>

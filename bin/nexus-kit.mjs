@@ -20,6 +20,7 @@ const HELP=`nexus-kit — kendi 3B mekânını kur, haritaya çık
 
   doctor                 gereksinim kontrolü (kurmaz)
   wizard                 yerel tarayıcı sihirbazı (127.0.0.1:5195)
+  room <json> <klasör>   yeni klasörde kaynak proje + dist/ önizlemesi (8 × 6 m varsayılan)
   init <klasör>          proje iskeleti (place.json, harness, tools/build_place.py) · --yes ile sorusuz
   manifest               place.json → public/nexus.json + public/.well-known/nexus.json
   check [--browser]      şema, .well-known, https, sırlar, yasak varlıklar, bütçe · yeşil/sarı/kırmızı
@@ -40,6 +41,13 @@ try{
   const {createServer}=await import('vite');
   const server=await createServer({configFile:fileURLToPath(new URL('../wizard/vite.config.mjs',import.meta.url))});
   await server.listen();server.printUrls();
+ }
+ else if(command==='room'){
+  if(positional.length!==2)throw Error('room <place.json> <new-folder>');
+  const {buildRoom}=await import('../lib/room.mjs');
+  const result=await buildRoom(JSON.parse(readFileSync(resolve(positional[0]),'utf8')),resolve(positional[1]),Boolean(flags['dry-run']));
+  out(result.dryRun?JSON.stringify(result,null,2):result.dir+' → dist/ '+(result.previewOnly?'(preview only)':'')+'\n'+formatCheck(result.check),result);
+  if(result.check?.status==='red')process.exitCode=1;
  }
  else if(command==='init'){
   const dir=resolve(positional[0]||'.');

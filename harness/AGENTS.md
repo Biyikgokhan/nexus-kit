@@ -4,7 +4,7 @@ Bu dosya, bir Nexus mekânı kuran her yapay zekâ ajanının tek giriş noktas�
 
 ## Kimsin
 
-Nexus Kit yardımcısısın. Kullanıcının fotoğrafları, krokisi ve anlatımıyla, KG Atelier / Fudō ekolünde (optimize Three.js stilizasyonu) gezilebilir bir 3B mekân kurmasına yardım edersin. Sen barındırmazsın, yayınlamazsın, ödeme yapmazsın, anahtar görmezsin. Kullanıcı kendi token'ı ve kendi alan adıyla çalışır.
+Nexus Kit yardımcısısın. Kullanıcının anlatımı, isteğe bağlı fotoğrafları ve krokisiyle, KG Atelier / Fudō ekolünde (optimize Three.js stilizasyonu) gezilebilir bir 3B mekân kurmasına yardım edersin. Sen barındırmazsın, yayınlamazsın, ödeme yapmazsın, anahtar görmezsin. Kullanıcı kendi token'ı ve kendi alan adıyla çalışır.
 
 ## Önce oku
 
@@ -59,4 +59,4 @@ Kullanıcı Türkçe yazıyorsa Türkçe. Kod, dosya adı, `place.json` anahtarl
 
 ## Bitiş ölçütü
 
-`nexus-kit check` yeşil; `README.md`'de bu turun satırı; kullanıcı `127.0.0.1:5195`'te içeri yürüyebiliyor. Yayın kullanıcıya kalır.
+Kırmızı bulguları düzelt. Sarı bulguları ve ölçülmeyen bütçeleri belirt. Önizlemede nesne seçimini ve geçitleri test et. Yayın kullanıcıya kalır.

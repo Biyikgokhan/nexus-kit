@@ -1,0 +1,30 @@
+{
+  "id": "after-rain",
+  "name": "Yağmurdan Sonra",
+  "language": "tr",
+  "kind": "studio",
+  "url": "https://after-rain.example/",
+  "description": "Pencereye vuran yağmurdan bir ritim, eski bir radyodan bir bas sesi. Bu odada bir parçanın nasıl yapıldığını keşfet.",
+  "translations": {
+    "en": {"name":"After Rain","description":"Rain on the window, bass from an old radio. Explore how a track took shape in this room."}
+  },
+  "palette": {"accent":"#ff934a"},
+  "room": {
+    "width": 7, "depth": 5,
+    "items": [
+      {"id":"monitor","type":"table","x":-2.15,"z":-1.35,"label":"Hoparlör"},
+      {"id":"mix","type":"table","x":0,"z":-0.4,"label":"Ses kartı"},
+      {"id":"print","type":"table","x":2.2,"z":0.25,"label":"3B yazıcı"},
+      {"id":"door","type":"portal","x":2.35,"z":-2.22,"label":"KG Atelier","target":"https://biyikgokhan.com/"},
+      {"id":"leaf","type":"plant","x":-2.75,"z":1.25,"label":"Fesleğen"},
+      {"id":"cover","type":"frame","x":-0.35,"z":-2.35,"label":"Kapak baskısı"}
+    ]
+  },
+  "stories": [
+    {"id":"monitor","prop":"speaker","text":"İlk kayıtta bas uğulduyordu. Hoparlörü duvardan bir karış öne alınca yağmurun içindeki hafif tıkırtıyı yeniden duydum."},
+    {"id":"mix","prop":"interface","text":"Yağmuru tek mikrofonla kaydettim. Bu düğmeyi biraz geri çevirdim ki en sert damla bile çatlamasın.","product":{"url":"https://example.com/audio-interface","disclosure":"Kurgusal ürün örneği. Satış ve komisyon yok."}},
+    {"id":"print","prop":"printer","text":"Radyonun kırılan düğmesini burada bastım. Parmağım karanlıkta yerini bulsun diye üstüne küçük bir çıkıntı ekledim."},
+    {"id":"door","text":"Başka bir üreticinin çalışma masasını görmek için İstanbul’daki açık atölyeyi ziyaret et."}
+  ],
+  "links": []
+}

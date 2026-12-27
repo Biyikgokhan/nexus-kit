@@ -1,14 +1,38 @@
-# Nexus Kit · places that reference each other
+# Nexus Kit
 
-**An open toolkit for creative studios, artists and small spaces to build stylized 3D places on their own domains.** Connect them through HTTPS links and a small, engine-independent manifest. AI is optional.
+Build a small 3D place around a real activity, a memory or a work in progress. Give it a lasting address on your own domain. Visitors choose what to inspect and when to step through a door to another place. Nexus Interlink connects independently hosted places through HTTPS and an open JSON manifest.
 
-[English guide](docs/en/README.md) · [Integrations](docs/INTEGRATIONS.md) · [Roadmap](ROADMAP.md) · [Governance](GOVERNANCE.md)
+[Make your first room](docs/FIRST-ROOM.md) · [Kısa Türkçe rehber](docs/ILK-ODA.md) · [Codex skill](plugins/nexus-interlink/skills/nexus-place/SKILL.md) · [Integrations](docs/INTEGRATIONS.md) · [Roadmap](ROADMAP.md)
 
-![From your place to an independent network](docs/img/nexus-flow.svg)
+![A fictional sound workshop with an audio interface selected and the destination disclosed](docs/img/after-rain.png)
 
-## Start here
+## Start with one sentence
 
-**Try the live wizard:** [English](https://gokhanbiyik.com/nexus-kit/?lang=en) · [Türkçe](https://gokhanbiyik.com/nexus-kit/). Choose identity, room, objects and links. Download **Ready-to-publish site ZIP**, extract it and upload its contents to your own HTTPS website's root. **No Node/npm is required for this export.** Include hidden .well-known/ and follow the bilingual START-HERE.txt in the ZIP. Hosting/domain costs remain yours; registry inclusion requires manual review.
+Open this checkout in Codex and ask:
+
+> Use plugins/nexus-interlink/skills/nexus-place/SKILL.md. Make a local room for my pottery table. I still drink tea from the first uneven cup I made. Tell that story on the table and give the room a door to https://fudo.tattoo/. I have no measurements. Test it without publishing.
+
+Codex writes the layout. The kit validates it and builds a walkable room. No modelling experience, photos, game engine setup or hosted AI integration is required. If you already have a draft, run the kit directly without AI.
+
+## Try After Rain locally
+
+Use Node.js 22.12+ and npm in this checkout. Choose a new directory for each export.
+
+```sh
+npm ci --ignore-scripts
+node bin/nexus-kit.mjs room templates/sound-room.json my-room
+node node_modules/vite/bin/vite.js preview my-room --host 127.0.0.1 --port 5195 --strictPort
+```
+
+Open [the preview](http://127.0.0.1:5195/). Walk in with the on-screen controls or arrow keys. Select **Ses kartı** to read the recording story. An optional product link needs a disclosure and a separate click. This example points to a placeholder. Choose **KG Atelier** to visit a real neighbour. The same destinations are accessible from text controls.
+
+The [fictional room](templates/sound-room.json) uses original procedural models and a reserved example address. Its editable source lives in my-room/ and its ready preview in my-room/dist/. A yellow Blender report warning means the model budget is unverified. Inspect the [public record](http://127.0.0.1:5195/.well-known/nexus.json) before sharing anything. This workflow makes no deployment or application.
+
+## Prefer a visual editor?
+
+The hosted wizard can run an earlier version. Use the checkout above for the room command, walking and interactive stories. Use `npm run wizard` with the preview stopped to open this checkout's editor.
+
+**Try the live wizard:** [English](https://biyikgokhan.com/nexus-kit/?lang=en) · [Türkçe](https://biyikgokhan.com/nexus-kit/). Choose identity, room, objects and links. Download **Ready-to-publish site ZIP**, extract it and upload its contents to your own HTTPS website's root. **No Node/npm is required for this export.** Include hidden .well-known/ and follow the bilingual START-HERE.txt in the ZIP. Hosting/domain costs remain yours; registry inclusion requires manual review.
 
 **Türkçe:** Sihirbazda mekânını düzenle, **Yayına hazır site ZIP’i** indir, içindeki dosyaları kendi HTTPS sitenin köküne yükle. Node/npm gerekmez. Gizli .well-known/ dizinini de yükle; ZIP içindeki START-HERE.txt Türkçe/İngilizce rehberdir. Domain/hosting gideri sana aittir. Fotoğraflar yalnız tarayıcı içi referanstır; yüklenmez, AI’a gönderilmez, ZIP’e girmez. Atlas kaydı ayrı başvuru ve bakımcı incelemesi gerektirir.
 
@@ -37,7 +61,7 @@ To edit a ready-to-publish export, reimport its place.json backup into the wizar
 
 **Türkçe:** Kodla düzenleme için ayrı kaynak ZIP’ini indir, yukarıdaki komutlarla derle ve dist/ klasörünü yayınla. Hazır paketi değiştirmek için yedek place.json dosyasını sihirbaza geri aktar ve yeni paket indir. Siteyi HTTP(S) sunucusunda aç; index.html dosyasına çift tıklamak desteklenen önizleme değildir.
 
-## What works in 0.3.0
+## What the kit includes
 
 - TR/EN wizard: live orbitable Three.js preview, five object types, local reference previews, ready-to-publish site ZIP, separate source ZIP and optional AI brief.
 - Apache-licensed standalone starter: responsive text navigation, procedural room, rendered triangle/draw-call counters, GLB loading and manifests.
@@ -45,7 +69,7 @@ To edit a ready-to-publish export, reimport its place.json backup into the wizar
 - Claude Code and Codex skills, portable plugin manifests, three read-only local MCP tools.
 - Public bilingual [connection requests](https://github.com/Biyikgokhan/nexus-kit/issues/new?template=place-connection.yml), with human review and a private maintenance registry.
 
-This starter is a small editable diorama. Photos are references; it does not reconstruct buildings. First-person movement, clickable 3D portals, photogrammetry, hosted AI, automatic atlas enrollment and the complete Fudō engine are not included. Ordinary page links remain accessible without WebGL.
+The procedural room supports orbit, walking with simple footprint collisions, selectable stories and clickable portals. An imported GLB uses orbit and text controls. Photos are private references. Photogrammetry, automatic atlas enrollment, hosted AI and the complete Fudō engine are outside this starter.
 
 ## Bring your creative tools
 
@@ -70,7 +94,9 @@ node ../nexus-kit/bin/nexus-kit.mjs harness --provider=codex
 
 Participants can introduce Nexus and recommend other places through ordinary links on their own sites. Each owner chooses their neighbours; reciprocal links are optional. The [TR/EN HTML example](docs/SELF-HOST.md#discovery-through-your-own-site--kendi-siten-üzerinden-keşif) adds visible links beside any 3D view without a tracking script. / Katılımcılar kendi sitelerinde Nexus'u tanıtıp seçtikleri komşu mekânlara bağlantı verebilir. Karşı bağlantı isteğe bağlıdır; rehberde takip betiği gerektirmeyen Türkçe/İngilizce HTML örneği var.
 
-[gokhanbiyik.com](https://gokhanbiyik.com) and [fudo.tattoo](https://fudo.tattoo) interpret recognizable creative spaces as stylized worlds. The aim is a network where studios, galleries and artists reference one another while owning their hosting and work.
+[KG Atelier](https://biyikgokhan.com/) and [fudo.tattoo](https://fudo.tattoo) interpret recognizable creative spaces as stylized worlds. The aim is a network where studios, galleries and artists reference one another while owning their hosting and work.
+
+[KG Atelier’s manifest](https://biyikgokhan.com/.well-known/nexus.json) lists gokhanbiyik.com as an alias. Fudō’s WARP link uses that alias and redirects to [the atlas](https://biyikgokhan.com/nexus/?from=fudo). See also [Fudō’s manifest](https://fudo.tattoo/.well-known/nexus.json) and the [0.2 schema](schema/nexus-interlink-0.2.schema.json).
 
 Production artwork, private references and services are separate from the toolkit. See the [release review](docs/RELEASE-REVIEW.md). Numbered Turkish design documents preserve the broader goals; this README and the roadmap define shipped scope.
 

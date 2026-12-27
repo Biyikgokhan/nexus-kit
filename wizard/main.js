@@ -10,13 +10,13 @@ import license from '../LICENSE-APACHE?raw';
 const sources = Object.fromEntries(Object.entries(import.meta.glob('../templates/site/**/*', {query:'?raw',import:'default',eager:true})).map(([p,s])=>[p.replace('../templates/site/',''),s]));
 sources['public/.nojekyll']=''; sources.LICENSE=license;
 const $=s=>document.querySelector(s), message=$('#message');
-let step=0, language=new URLSearchParams(location.search).get('lang')==='en'?'en':'tr', world, photos=[], extraLinks=[], importedOptions={}, lastMetrics;
+let step=0, language=new URLSearchParams(location.search).get('lang')==='en'?'en':'tr', world, photos=[], firstRelation="portal", extraLinks=[], importedOptions={}, lastMetrics;
 const say=(tr,en)=>language==='tr'?tr:en;
 const types={table:['Masa','Table'],seat:['Koltuk','Seat'],plant:['Bitki','Plant'],frame:['Eser','Artwork'],portal:['Geçit','Portal']};
 const seedLabels={worktable:['Çalışma masası','Workbench'],plant:['Bitki','Plant'],seat:['Birlikte düşün','Think together'],portal:['Başka bir dünya','Another world']};
 let items=[{id:'worktable',type:'table',x:0,z:-.8,label:''},{id:'plant',type:'plant',x:-2.7,z:-2,label:''},{id:'seat',type:'seat',x:2,z:0,label:''},{id:'portal',type:'portal',x:2.7,z:-2.5,label:''}];
 
-function read(){return {...importedOptions,id:slug($('#name').value),name:$('#name').value,kind:$('#kind').value,url:$('#url').value,description:$('#description').value,language,room:{width:Number($('#width').value),depth:Number($('#depth').value),items},links:[...($('#link-url').value?[{object:$('#link-label').value,relation:'portal',url:$('#link-url').value}]:[]),...extraLinks]};}
+function read(){return {...importedOptions,id:importedOptions.id||slug($('#name').value),name:$('#name').value,kind:$('#kind').value,url:$('#url').value,description:$('#description').value,language,room:{width:Number($('#width').value),depth:Number($('#depth').value),items},links:[...($('#link-url').value?[{object:$('#link-label').value,relation:firstRelation,url:$('#link-url').value}]:[]),...extraLinks]};}
 function metrics(m){lastMetrics=m;$('#metrics').textContent=m.triangles.toLocaleString(language==='tr'?'tr-TR':'en-US')+say(' üçgen · ',' tris · ')+m.drawCalls+say(' çizim',' calls');}
 function translate(){
  document.documentElement.lang=language;document.title=say('Nexus Kit — Mekânını kur','Nexus Kit — Build your place');
@@ -39,7 +39,7 @@ function renderItems(){
   const label=document.createElement('input');label.value=item.label;label.maxLength=80;label.setAttribute('aria-label',say('Nesne '+(i+1)+' etiketi','Object '+(i+1)+' label'));
   label.addEventListener('input',()=>{item.label=label.value;delete seedLabels[item.id];});
   const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',say('Nesne '+(i+1)+' kaldır','Remove object '+(i+1)));
-  remove.addEventListener('click',()=>{items.splice(i,1);renderItems();refresh();});heading.append(label,remove);row.append(heading);
+  remove.addEventListener('click',()=>{items.splice(i,1);if(importedOptions.stories)importedOptions.stories=importedOptions.stories.filter(s=>s.id!==item.id);renderItems();refresh();});heading.append(label,remove);row.append(heading);
   const pair=document.createElement('div');pair.className='pair';
   for(const axis of ['x','z']){
    const l=document.createElement('label'),text=document.createElement('span'),slider=document.createElement('input');
@@ -47,7 +47,19 @@ function renderItems(){
    text.textContent=axis.toUpperCase()+' · '+item[axis].toFixed(1)+' m';slider.setAttribute('aria-label',types[item.type][language==='tr'?0:1]+' '+(i+1)+' '+axis);
    slider.addEventListener('input',()=>{item[axis]=Number(slider.value);text.textContent=axis.toUpperCase()+' · '+item[axis].toFixed(1)+' m';refresh();});l.append(text,slider);pair.append(l);
   }
-  row.append(pair);list.append(row);
+  row.append(pair);
+  const story=importedOptions.stories?.find(s=>s.id===item.id);
+  if(story || item.target) {
+   const info=document.createElement('small');
+   info.style.overflowWrap='anywhere';
+   info.textContent=[story?.text,item.target,story?.product && (say('Ürün','Product')+' · '+story.product.disclosure+' · '+story.product.url)].filter(Boolean).join(' — ');
+   row.append(info);
+   if(story?.product){
+    const clear=document.createElement('button');clear.type='button';clear.textContent=say('Ürün bağlantısını kaldır','Remove product link');
+    clear.onclick=()=>{delete story.product;renderItems();};row.append(clear);
+   }
+  }
+  list.append(row);
  }
 }
 function download(name,data,type){
@@ -79,13 +91,14 @@ $('#import').onchange=async e=>{
   let m;try{m=manifestFrom(p);}catch{throw Error(say('JSON yapısını kontrol et: room.items ve links liste olmalı.','Check the JSON structure: room.items and links must be lists.'));}
   const errors=validateManifest(m,language);if(errors.length)throw Error(errors.join('\n'));
   if(!m.room)throw Error(say('Bu sihirbaz için bir oda gerekli.','This wizard requires a room.'));
-  for(const key of ['name','url','kind','description']){$('#'+key).value=m[key];$('#'+key).dataset.edited='true';}
   // Preserve only validated public options when editing an exported project.
   const clean=JSON.parse(starterFiles(p,sources)['place.json']);
-  importedOptions={palette:clean.palette,translations:clean.translations};
+  for(const key of ['name','url','kind','description']){$('#'+key).value=m[key];$('#'+key).dataset.edited='true';}
+  importedOptions={id:clean.id,palette:clean.palette,translations:clean.translations,stories:clean.stories};
+  firstRelation=clean.links[0]?.relation||'portal';
   $('#width').value=m.room.width;$('#depth').value=m.room.depth;items=m.room.items;
   for(const id of Object.keys(seedLabels))delete seedLabels[id];
-  extraLinks=m.links.slice(1);$('#link-label').value=m.links[0]?.object||'';$('#link-url').value=m.links[0]?.url||'';
+  extraLinks=clean.links.slice(1);$('#link-label').value=clean.links[0]?.object||'';$('#link-url').value=clean.links[0]?.url||'';
   renderItems();refresh();message.textContent=say('JSON alındı. Dışa aktarmadan önce gözden geçir.','JSON imported. Review before exporting.')+(extraLinks.length?say(' Ek bağlantılar korunuyor: ',' Additional links preserved: ')+extraLinks.length:'');
  }catch(err){message.textContent=err.message;}
 };
