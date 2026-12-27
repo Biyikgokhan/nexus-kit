@@ -5,9 +5,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import {addProp} from './props.js';
-import {entrance, step} from './walk.js';
+import {entrance, step, motion, nearest} from './walk.js';
 
-export function createWorld(container, place, onMetrics = () => {}, onPick) {
+export function createWorld(container, place, onMetrics = () => {}, onPick, onNear = () => {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
@@ -34,14 +34,55 @@ export function createWorld(container, place, onMetrics = () => {}, onPick) {
     geometries.forEach(g => g.dispose()); textures.forEach(t => t.dispose()); materials.forEach(m => m.dispose());
   };
   function render() { if (disposed) return; renderer.render(scene, camera); onMetrics({ triangles: renderer.info.render.triangles, drawCalls: renderer.info.render.calls }); }
-  let walking, yaw=0, overview=true, modelLoaded=false;
+  let walking, yaw=0, pitch=-.25, overview=true, modelLoaded=false, drag;
+  function pose(){
+    const {x,z,height=0}=walking;
+    camera.position.set(x,1.54+height,z);
+    camera.rotation.set(pitch,yaw,0,'YXZ');
+    if(place.controls?.nearby!==false)onNear(nearest(place.room,place.stories||[],walking));
+    render();
+  }
+  function tick(input,dt){
+    if(!walking||disposed||modelLoaded)return false;
+    walking=motion(place.room,{...walking,yaw},input,dt,place.controls?.speed);
+    yaw=walking.yaw;
+    pose();
+    return walking.height>0;
+  }
+  function aim(){
+    if(!walking||modelLoaded)return;
+    picker.setFromCamera({x:0,y:0},camera);
+    const hit=picker.intersectObjects(group.children,true)[0];
+    const id=hit?.object.userData.itemId;
+    if(id && hit.distance<=3.5 && (place.stories?.some(s=>s.id===id) || place.room.items.some(o=>o.id===id&&o.target)))onPick?.(id);
+    else if(place.controls?.nearby!==false){
+      const item=nearest(place.room,place.stories||[],walking);
+      if(item)onPick?.(item.id);
+    }
+  }
+  function light(id){
+    // One switchable, warm room light. No external assets.
+    const item=place.room.items.find(o=>o.id===id);
+    if(!item||modelLoaded)return;
+    const previous=group.getObjectByName('nexus-room-light');
+    if(previous){group.remove(previous);previous.dispose();if(previous.userData.source===id){render();return;}}
+    const lamp=new THREE.PointLight(0xffa454,13,6);
+    lamp.name='nexus-room-light';lamp.userData.source=id;
+    lamp.position.set(item.x,1.9,item.z+.4);group.add(lamp);render();
+  }
   function resize() { const w = container.clientWidth, h = container.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); if(overview && group) home(); else render(); }
   const observer = new ResizeObserver(resize); observer.observe(container);
   controls.addEventListener('change', render);
   const canvas = renderer.domElement;
   controls.addEventListener('start',()=>{ overview=false; });
+  function inside(visible){
+    for(const wall of group?.children||[])if(wall.userData.interior)wall.visible=visible;
+    scene.background=visible?new THREE.Color(0x42635e):null;
+  }
   function home() {
-    overview=true; walking=null; controls.enabled=true;
+    inside(false);
+    overview=true; walking=null; controls.enabled=true;drag=null;onNear();
+    camera.fov=38;camera.updateProjectionMatrix();
     const {width=8,depth=6} = place.room || {};
     controls.target.set(0,.88,0);
     const span = Math.max((width*.93+depth*.41)/camera.aspect, (width*.4+depth*.92)*.59+2.4);
@@ -55,17 +96,30 @@ export function createWorld(container, place, onMetrics = () => {}, onPick) {
     if (!walking) {
       walking=entrance(place.room);
       if (!walking) return false;
-      overview=false; controls.enabled=false; yaw=0;
+      inside(true);overview=false; controls.enabled=false; yaw=0;pitch=-.25;camera.fov=65;camera.updateProjectionMatrix();
     }
     if (action==='left') yaw+=Math.PI/10;
     if (action==='right') yaw-=Math.PI/10;
     if (action==='forward'||action==='back') walking=step(place.room,walking,yaw,action==='forward' ? .34 : -.34);
-    camera.position.set(walking.x,1.54,walking.z);
-    camera.lookAt(walking.x-Math.sin(yaw),1.28,walking.z-Math.cos(yaw));
-    render(); return true;
+    pose(); return true;
   }
   const picker=new THREE.Raycaster();
   let down;
+  canvas.addEventListener('pointerdown',e=>{
+    if(!walking||!e.isPrimary||e.button!==0)return;
+    container.focus({preventScroll:true});
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!walking||drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>5)down=null;
+    yaw=drag.yaw-dx*.005;
+    pitch=Math.max(-1.35,Math.min(1.35,drag.pitch-dy*.005));
+    pose();
+  });
+  canvas.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null;});
   if (onPick) {
     canvas.addEventListener('pointerdown',e=>{down=e.isPrimary && e.button===0 ? e : null;});
     canvas.addEventListener('pointermove',e=>{
@@ -77,7 +131,7 @@ export function createWorld(container, place, onMetrics = () => {}, onPick) {
       down=null;
       const r=canvas.getBoundingClientRect();
       picker.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
-      const hit=picker.intersectObjects(group.children,true)[0]?.object;
+      const hit=picker.intersectObjects(group.children.filter(o=>o.visible),true)[0]?.object;
       if (!modelLoaded && hit?.userData.itemId) onPick(hit.userData.itemId);
     });
   }
@@ -94,6 +148,11 @@ export function createWorld(container, place, onMetrics = () => {}, onPick) {
     box('floor', 0, -.15, 0, width, .3, depth, 'floor');
     box('back-wall', 0, 1.4, -depth/2, width, 2.8, .12, 'wall');
     box('left-wall', -width/2, 1.4, 0, .12, 2.8, depth, 'wall');
+    for(const wall of [
+      box('entry-wall',0,1.4,depth/2,width,2.8,.12,'wall'),
+      box('right-wall',width/2,1.4,0,.12,2.8,depth,'wall'),
+      box('ceiling',0,2.85,0,width,.08,depth,'paper')
+    ]){wall.userData.interior=true;wall.visible=!!walking;wall.castShadow=false;}
     const disc = (x,y,z,r,color) => {
       const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r,r,.018,32),materials[color]);
       mesh.rotation.x=Math.PI/2; mesh.position.set(x,y,z); mesh.castShadow=true; group.add(mesh);
@@ -129,5 +188,5 @@ export function createWorld(container, place, onMetrics = () => {}, onPick) {
     if (overview) home(); else render();
   }
   update(place); resize();
-  return { update, move, async loadModel(url) { const gltf = await new GLTFLoader().loadAsync(url); if (disposed) { release(gltf.scene); return; } if (group) { scene.remove(group); release(group); } paletteMaterials.forEach(m => m.dispose()); paletteMaterials=[]; group = gltf.scene; modelLoaded=true; scene.add(group); home(); }, dispose() { disposed=true; observer.disconnect(); controls.dispose(); if(group)release(group); paletteMaterials.forEach(m => m.dispose()); renderer.dispose(); renderer.domElement.remove(); } };
+  return { update, move, tick, aim, light, async loadModel(url) { const gltf = await new GLTFLoader().loadAsync(url); if (disposed) { release(gltf.scene); return; } if (group) { scene.remove(group); release(group); } paletteMaterials.forEach(m => m.dispose()); paletteMaterials=[]; group = gltf.scene; modelLoaded=true; scene.add(group); home(); }, dispose() { disposed=true; observer.disconnect(); controls.dispose(); if(group)release(group); paletteMaterials.forEach(m => m.dispose()); renderer.dispose(); renderer.domElement.remove(); } };
 }

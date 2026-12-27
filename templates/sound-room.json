@@ -21,9 +21,9 @@
     ]
   },
   "stories": [
-    {"id":"monitor","prop":"speaker","text":"İlk kayıtta bas uğulduyordu. Hoparlörü duvardan bir karış öne alınca yağmurun içindeki hafif tıkırtıyı yeniden duydum."},
+    {"id":"monitor","action":"chime","prop":"speaker","text":"İlk kayıtta bas uğulduyordu. Hoparlörü duvardan bir karış öne alınca yağmurun içindeki hafif tıkırtıyı yeniden duydum."},
     {"id":"mix","prop":"interface","text":"Yağmuru tek mikrofonla kaydettim. Bu düğmeyi biraz geri çevirdim ki en sert damla bile çatlamasın.","product":{"url":"https://example.com/audio-interface","disclosure":"Kurgusal ürün örneği. Satış ve komisyon yok."}},
-    {"id":"print","prop":"printer","text":"Radyonun kırılan düğmesini burada bastım. Parmağım karanlıkta yerini bulsun diye üstüne küçük bir çıkıntı ekledim."},
+    {"id":"print","action":"light","prop":"printer","text":"Radyonun kırılan düğmesini burada bastım. Parmağım karanlıkta yerini bulsun diye üstüne küçük bir çıkıntı ekledim."},
     {"id":"door","text":"Başka bir üreticinin çalışma masasını görmek için İstanbul’daki açık atölyeyi ziyaret et."}
   ],
   "links": []

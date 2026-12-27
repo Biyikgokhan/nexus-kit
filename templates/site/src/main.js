@@ -4,6 +4,7 @@ import {createWorld} from './world.js';
 import {ui} from './i18n.js';
 import {collectLinks, https} from './place.js';
 import './style.css';
+import {bindVisitor,interaction} from './visitor.js';
 
 const $ = s=>document.querySelector(s);
 let language=place.language==='tr'?'tr':'en', state='ready', active, world;
@@ -37,6 +38,7 @@ function select(id) {
   }
   line('strong',item.label||item.type);
   if (story) line('p',story.text);
+  interaction(story,detail,world,language==='tr');
   if (item.target) detail.append(external(item.target,words.enter));
   if (story?.product) {
     line('small',words.product+' · '+story.product.disclosure);
@@ -57,7 +59,8 @@ for (const item of choices) {
 }
 function metrics(m) {
   const words=ui[language];
-  $('#metrics').textContent=m.triangles.toLocaleString(language)+' '+words.triangles+' · '+m.drawCalls+' '+words.calls;
+  const next=m.triangles.toLocaleString(language)+' '+words.triangles+' · '+m.drawCalls+' '+words.calls;
+  if($('#metrics').textContent!==next)$('#metrics').textContent=next;
 }
 let lastMetrics;
 function translate(){
@@ -66,7 +69,7 @@ function translate(){
   $('#name').textContent=document.title; $('#story').textContent=content.description||place.description;
   $('#language').value=language; $('#language').setAttribute('aria-label',words.language);
   document.querySelectorAll('[data-ui]').forEach(el=>el.textContent=words[el.dataset.ui]);
-  document.querySelectorAll('#steps button').forEach(el=>el.setAttribute('aria-label',words[el.dataset.move]));
+  document.querySelectorAll('#steps button').forEach(el=>el.setAttribute('aria-label',words[el.dataset.move||'jump']));
   $('#world').setAttribute('aria-label',words.world); nav.setAttribute('aria-label',words.links);
   if(!links.size) nav.textContent=words.empty;
   $('#status').textContent=words[state];
@@ -79,7 +82,7 @@ function move(action) {
   if (!world || state==='loaded') return;
   const ok=world.move(action);
   const walking=action!=='home' && ok;
-  $('#steps').hidden=!walking;
+  $('#reticle').hidden=$('#steps').hidden=!walking;
   $('#controls [data-move="walk"]').hidden=walking;
   state=walking?'walking':ok===false?'blocked':'ready';
   $('#status').textContent=ui[language][state];
@@ -91,19 +94,24 @@ try {
     select(id);
     if (detail.getBoundingClientRect().bottom>innerHeight)
       detail.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  },item=>{
+    const b=$('#near');
+    b.hidden=!item;
+    if(item&&b.dataset.id!==item.id){b.dataset.id=item.id;b.textContent='E · '+(item.label||item.type);}
   });
   $('#controls').hidden=false;
   for(const b of document.querySelectorAll('[data-move]')) b.onclick=()=>move(b.dataset.move);
-  $('#world').onkeydown=e=>{
-    const action={w:'forward',s:'back',a:'left',d:'right',arrowup:'forward',arrowdown:'back',arrowleft:'left',arrowright:'right',escape:'home'}[e.key.toLowerCase()];
-    if (action && !e.altKey && !e.ctrlKey && !e.metaKey) {e.preventDefault();move(action);}
-  };
+  const stop=bindVisitor(world,place,move,id=>{
+    select(id);detail.scrollIntoView({block:'nearest'});
+  });
+  if(place.controls?.start==='walk')move('walk');
   const model=$('#model');
   model.hidden=false;
   model.onclick=async()=>{
     model.disabled=true;
     try {
       await world.loadModel(new URL('models/place.glb',document.baseURI).href);
+      stop();$('#reticle').hidden=true;
       state='loaded';
       $('#controls').hidden=true;
     } catch { state='missing'; }

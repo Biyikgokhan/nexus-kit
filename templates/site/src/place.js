@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import {actionFor,controlsFor,player} from './experience.js';
 // Shared by both exporters, the standalone build and the visitor UI.
 export function safeUrl(value) {
   if (typeof value !== 'string' || !/^https:\/\/[^/?#@]+(?:[/?#]|$)/.test(value) ||
@@ -40,12 +41,14 @@ export function storiesFor(stories = [], items) {
       throw Error('Expected public story text or product disclosure (1–' + limit + ' characters).');
     return value.trim();
   };
-  return stories.map(({id, text, prop, product}) => {
+  return stories.map(({id, text, prop, product, action, music}) => {
     const matches = items.filter(o => o.id === id);
     if (typeof id !== 'string' || !id || seen.has(id) || matches.length !== 1)
       throw Error('Each story needs a unique, matching object id.');
     seen.add(id);
     const story = {id, text:required(text,600)};
+    if(actionFor(action)!=='story')story.action=action;
+    if(action==='music')story.music=player(music).url;
     if (prop != null) {
       if (matches[0].type !== 'table' || !['speaker','interface','printer'].includes(prop))
         throw Error('A speaker, interface or printer needs a table.');
@@ -72,6 +75,7 @@ export function publicPlace(place) {
     language:language === 'tr' ? 'tr' : 'en',
     palette:{accent:typeof palette?.accent === 'string' && /^#[a-f0-9]{6}$/i.test(palette.accent) ? palette.accent : '#e8ad72'},
     room:{width:room.width,depth:room.depth,items},
+    controls:controlsFor(place.controls),
     links:collectLinks(links), stories:storiesFor(stories,items),
     geometry:'photo-sketch-and-owner-layout-interpretation'
   };

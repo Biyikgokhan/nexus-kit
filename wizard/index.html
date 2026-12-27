@@ -18,8 +18,28 @@
 <section class="editor">
 <form id="form" autocomplete="off">
 <section data-panel="0">
-<h1 data-tr="Senin odan nasıl bir yer?" data-en="What happens in your room?"></h1>
-<p data-tr="Bir isim ve burada yaptığın bir şeyle başla. İstersen önce örnekte dolaş." data-en="Start with a name and something you do here. Or explore the sample first."></p>
+<div id="intro">
+<h1 data-tr="Seni anlatan bir yer kur." data-en="Build a place that tells your story."></h1>
+<p data-tr="Kod veya modelleme bilmen gerekmiyor. Bir krokiyle başla, istersen yapay zekâdan yardım al." data-en="No coding or 3D modelling needed. Start with a sketch and get help from AI if you like."></p>
+<div class="pair routes">
+<button type="button" id="simple" aria-pressed="true" data-tr="Kodsuz başla" data-en="Start without code"></button>
+<button type="button" id="pro" aria-pressed="false" data-tr="Kodum veya modelim var" data-en="Bring code or a model"></button>
+</div>
+<div id="dev-guide" hidden>
+<p data-tr="Kaynak paketinde place.json içeriği, src/world.js sahneyi, src/visitor.js etkileşimleri yönetir. Node.js 22.12+ ile npm install ve npm run dev çalıştır." data-en="Edit place.json for content, src/world.js for the scene and src/visitor.js for interactions. With Node 22.12+ run npm install and npm run dev."></p>
+<p data-tr="Blender’dan GLB dışa aktar. Dosyayı public/models/place.glb olarak ekle ve model düğmesiyle aç. Özel model için çarpışma ve etkileşimleri ayrıca tanımla." data-en="Export GLB from Blender to public/models/place.glb. Use the model button to load it. Custom geometry needs its own collision and interaction logic."></p>
+<button type="button" id="source-now" data-tr="Düzenlenebilir projeyi indir" data-en="Get editable project"></button>
+</div>
+<div class="pair examples">
+<article><a href="https://biyikgokhan.com/" target="_blank" rel="noopener noreferrer"><img id="atelier-shot" alt="Open Atelier"><b>Open Atelier ↗</b></a>
+<small data-tr="İçeriden gez. Bir masaya yaklaşınca sesini keşfet." data-en="Walk inside. Approach a desk and discover its sound."></small>
+<button type="button" id="atelier-preset" data-tr="Yürüyüşü dene" data-en="Try walking"></button></article>
+<article><a href="https://fudo.tattoo/" target="_blank" rel="noopener noreferrer"><img id="studio-shot" alt="Fudō Tattoo"><b>Fudō Tattoo ↗</b></a>
+<small data-tr="Yukarıdan keşfet. Hoparlöre bir müzik seti bağla." data-en="Explore from above. Connect a playlist to a speaker."></small>
+<button type="button" id="studio-preset" data-tr="Müzik köşesi kur" data-en="Add a listening spot"></button></article>
+</div>
+<small data-tr="Bu iki bağımsız siteden ilham al. Düğmeler kendi odana yeni bir eşya ekler." data-en="Take inspiration from two independent sites. Each button adds a new object to your room."></small>
+</div>
 <button type="button" id="sample" class="soft" data-tr="Örnek odayı gez  ↗" data-en="Tour the sample  ↗"></button>
 <label><span data-tr="Odanın adı" data-en="Room name"></span><input id="name" required minlength="2" maxlength="70"></label>
 <label><span data-tr="Burada ne yapıyorsun?" data-en="What do you do here?"></span><textarea id="description" rows="3" maxlength="600"></textarea></label>
@@ -39,12 +59,15 @@
 <label><span data-tr="Üç farklı köşeden oda fotoğrafı" data-en="Room photos from up to three corners"></span><input id="photos" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
 <div id="references"></div>
 <small data-tr="JPEG, PNG veya WebP. Dosya başına en çok 10 MB. Yüzleri ve adresleri gizle. Görseller oda dosyalarına girmez." data-en="JPEG, PNG or WebP. Up to 10 MB each. Hide faces and addresses. Images stay out of the exported room."></small>
-<details id="assistant"><summary data-tr="ChatGPT veya Claude ile yerleştir" data-en="Plan with ChatGPT or Claude"></summary>
+<details id="assistant"><summary data-tr="ChatGPT, Claude veya yerel ajanla tasarla" data-en="Design with ChatGPT, Claude or a local agent"></summary>
+<label><span data-tr="Ziyaretçin ne yapabilsin?" data-en="What should visitors be able to do?"></span><textarea id="wishes" maxlength="500" rows="2"></textarea></label>
+<small data-tr="Örnek: İçeride başlayalım. Hoparlöre yaklaşınca üç nota çalabileyim. Tablodan ışığı açabileyim." data-en="Try this: Start inside. Let me play three notes at the speaker and switch on a light at the painting."></small>
 <p data-tr="1. Metni kopyala. Görsel eklediysen tek sayfalık görseli indirip incele." data-en="1. Copy the text. If using pictures, download and review the reference sheet."></p>
 <div class="line"><button type="button" id="copy" class="" data-tr="Metni kopyala" data-en="Copy text"></button><button type="button" id="sheet" class="" data-tr="Görseli indir" data-en="Save sheet"></button></div>
 <textarea rows="4" readonly id="prompt" aria-label="Brief"></textarea>
 <p data-tr="2. Kendi sohbetini aç, metni yapıştır ve yalnızca paylaşmak istediğin görseli ekle. Otomatik gönderim yok." data-en="2. Open your chat, paste the text and attach only the image you want to share. Nothing is sent automatically."></p>
 <div class="line"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a></div>
+<small data-tr="Yerel ajanına da aynı metni verebilirsin. Görsel desteklemiyorsa yalnızca metni gönder. Doğrudan Ollama için kaynak sürümünde NEXUS_OLLAMA_MODEL ayarla." data-en="Give the same prompt to your local agent. Skip the image for text-only models. For direct Ollama access set NEXUS_OLLAMA_MODEL in the source version."></small>
 <div id="api" hidden>
 <label><span data-tr="Doğrudan API bağlantısı" data-en="Direct API connection"></span><select id="provider"></select></label>
 <label><input id="consent" type="checkbox"><span data-tr="Metni ve seçili tüm görselleri sağlayıcıya göndermeyi kabul ediyorum. API ücreti doğabilir." data-en="Send the text and all selected images to this provider. API charges may apply."></span></label>
@@ -52,12 +75,20 @@
 <label><span data-tr="3. Yanıtın tamamını buraya yapıştır" data-en="3. Paste the entire reply here"></span><textarea id="reply" maxlength="32000" rows="3"></textarea></label>
 <button type="button" id="review" class="" data-tr="Öneriyi incele" data-en="Review suggestion"></button>
 <div id="proposal" hidden><p id="summary"></p>
-<small data-tr="Uygularsan mevcut eşyalar ve hikâyeleri değişir." data-en="Applying replaces your objects and their stories."></small>
+<small data-tr="Uygulamak mevcut eşyaları ve hikâyelerini değiştirir. Önerilen kontrolleri sonra düzenleyebilirsin." data-en="Applying replaces objects and stories. You can edit suggested controls afterwards."></small>
 <button type="button" id="apply" class="primary" data-tr="Öneriyi uygula" data-en="Use suggestion"></button></div>
 </details>
 </section>
 <section data-panel="2" hidden>
-<h1 data-tr="Eşyalarını yerleştir." data-en="Arrange your objects."></h1>
+<h1 data-tr="Odan nasıl çalışsın?" data-en="How should your room work?"></h1>
+<div id="movement">
+<div class="pair">
+<label><span data-tr="İlk görünüm" data-en="First view"></span><select id="start"><option value="overview" data-tr="Kuş bakışı" data-en="Overview"></option><option value="walk" data-tr="İçeriden" data-en="Walk inside"></option></select></label>
+<label><span data-tr="Yürüyüş" data-en="Walking speed"></span><select id="pace"><option value="slow" data-tr="Yavaş" data-en="Slow"></option><option value="normal" selected data-tr="Normal" data-en="Normal"></option><option value="fast" data-tr="Hızlı" data-en="Fast"></option></select></label>
+</div>
+<label><input type="checkbox" id="nearby" checked><span data-tr="Yaklaşınca eşyanın adını göster" data-en="Show a prompt near objects"></span></label>
+<label><input type="checkbox" id="jump"><span data-tr="Boşluk tuşu veya düğmeyle zıpla" data-en="Jump with Space or the on-screen button"></span></label>
+</div>
 <p data-tr="Bir eşya seç. Krokide duracağı yere dokun ya da kaydırıcıları kullan." data-en="Pick an object. Tap its place on the plan or use the sliders."></p>
 <div class="line"><select id="item-type"><option value="table" data-tr="Masa" data-en="Table"></option><option value="seat" data-tr="Koltuk" data-en="Seat"></option><option value="frame" data-tr="Tablo" data-en="Frame"></option><option value="plant" data-tr="Bitki" data-en="Plant"></option><option value="portal" data-tr="Geçit" data-en="Portal"></option></select><button type="button" id="add" class="" data-tr="+ Ekle" data-en="+ Add"></button></div>
 <label><span data-tr="Seçili eşya" data-en="Selected object"></span><select id="selected"></select></label>
@@ -66,19 +97,36 @@
 <div class="pair"><label><span data-tr="Sol ↔ Sağ" data-en="Left ↔ Right"></span><input id="x" type="range" step="any"></label><label><span data-tr="Arka ↔ Ön" data-en="Back ↔ Front"></span><input id="z" type="range" step="any"></label></div>
 <label><span data-tr="Eşyanın adı" data-en="Object name"></span><input id="label" maxlength="80"></label>
 <label><span data-tr="Ziyaretçi dokunduğunda ne okusun?" data-en="What should visitors read on selection?"></span><textarea id="story" rows="2" maxlength="600"></textarea></label>
+<div id="effects">
+<label><span data-tr="Eşyayla ne yapılabilir?" data-en="What can visitors do here?"></span>
+<select id="action"><option value="story" data-tr="Hikâyeyi oku" data-en="Read the story"></option>
+<option value="chime" data-tr="Üç nota çal" data-en="Play three notes"></option>
+<option value="light" data-tr="Işığı aç ve kapat" data-en="Toggle a light"></option>
+<option value="music" data-tr="Spotify veya SoundCloud dinle" data-en="Listen on Spotify or SoundCloud"></option></select></label>
+<div id="music-box" hidden><label><span data-tr="Herkese açık müzik bağlantın" data-en="Public music link"></span><input type="url" maxlength="500" id="music" placeholder="https://soundcloud.com/artist/sets/mix"></label>
+<small data-tr="Spotify’da Paylaş → Bağlantıyı kopyala. SoundCloud’da parça veya set sayfasının tam adresini kullan. Oynatıcı sitende ziyaretçi onayıyla yüklenir. Çevrimdışı deneme için Üç nota çal seç." data-en="Spotify → Share → Copy link. For SoundCloud use the full track or set URL. The player loads on your site with visitor consent. For offline sound choose Play three notes."></small></div>
 <label id="prop-field"><span data-tr="Masanın üstü" data-en="On the table"></span><select id="prop"><option value="" data-tr="Boş" data-en="Empty"></option><option value="speaker" data-tr="Hoparlör" data-en="Speaker"></option><option value="interface" data-tr="Ses kartı" data-en="Audio interface"></option><option value="printer" data-tr="3B yazıcı" data-en="3D printer"></option></select></label>
+</div>
 <label><span data-tr="Geçit adresi (isteğe bağlı)" data-en="Portal URL (optional)"></span><input id="target" type="url" placeholder="https://"></label>
+<details id="shop"><summary data-tr="Ürün bağlantısı ekle" data-en="Add a product link"></summary>
+<label><span data-tr="Ürün adresi" data-en="Product URL"></span><input type="url" id="shop-url" maxlength="500" placeholder="https://"></label>
+<label><span data-tr="İş birliği veya komisyon var mı? Ziyaretçiye açıkla." data-en="Describe any sponsorship or commission for the visitor."></span><input id="disclosure" maxlength="160"></label>
+<small data-tr="Ürün için ayrı bir eşya kullan. Geçit ve ürün aynı eşyada olamaz." data-en="Choose a separate object for products. A portal cannot sell an item."></small>
+</details>
 <div id="product"></div><button type="button" id="remove" class="" data-tr="Eşyayı kaldır" data-en="Remove object"></button></div>
+<button id="try" type="button" class="soft" data-tr="Değişiklikleri dene ↗" data-en="Try these changes ↗"></button>
 </section>
 <section data-panel="3" hidden>
 <h1 data-tr="Kapıyı aç." data-en="Open the door."></h1>
 <p data-tr="İçeride dolaş. Eşyaları ve bağlantıları kontrol et. Bu adım internette yayın yapmaz." data-en="Walk inside. Check your objects and links. This step keeps your room private."></p>
+<p data-tr="İçeri gir. Hareket için WASD veya ok düğmelerini kullan. Sürükleyerek bak, E ile incele. Listeye dokunarak da bir eşyayı seçebilirsin." data-en="Walk in. Use WASD or the arrow buttons, drag to look, press E to inspect. You can also tap an object in the list."></p>
 <button type="button" id="visit" class="primary" data-tr="Odamı gez  ↗" data-en="Visit my room  ↗"></button>
 <label><span data-tr="Komşu mekânın adı" data-en="Neighbour’s name"></span><input id="link-label" maxlength="80" value="Nexus Atlas"></label>
 <label><span data-tr="Komşunun adresi (isteğe bağlı)" data-en="Neighbour URL (optional)"></span><input id="link-url" type="url" value="https://biyikgokhan.com/nexus/"></label>
 <div id="destinations"></div>
 <label><span data-tr="Kendi site adresin (varsa)" data-en="Your website (if available)"></span><input id="url" type="url" placeholder="https://"></label>
 <p id="warning"></p>
+<small data-tr="Sonra düzenlemek için yedeğini kaydet. Yeniden açarken ilk adımda yedeği seç, değiştir ve yeni ZIP indir." data-en="To edit later, save a backup. Reopen it in step one, make changes and download a fresh ZIP."></small>
 <button type="button" id="save" class="" data-tr="Düzenlenebilir yedeği indir" data-en="Save editable backup"></button>
 <button type="button" id="download" class="primary" data-tr="Site ZIP’ini indir" data-en="Download site ZIP"></button>
 <details><summary data-tr="Siteyi nasıl paylaşırım?" data-en="How can I share it?"></summary>

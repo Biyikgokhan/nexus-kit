@@ -66,3 +66,18 @@ dialog .bar button:hover{color:var(--ink)}
  #references canvas{width:48px}footer{font-size:12px}
 }
 @media(max-width:365px){.steps button{font-size:12px}.bar{gap:4px}#references{flex-wrap:wrap}}
+
+.routes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.examples{margin:20px 0 9px}
+.examples article{display:flex;flex-flow:column;gap:9px;min-width:0}
+.examples a{text-decoration:none}
+.examples img{display:block;width:100%;aspect-ratio:1.51;object-fit:cover;border-radius:11px;margin-bottom:8px}
+.examples button{font-size:14px;margin-top:auto;padding-inline:6px}
+.examples small{line-height:1.32}
+#movement,#dev-guide,#effects{background:#eef5f3;padding:12px 16px 16px;border-radius:12px;margin-block:14px}
+#movement label,#effects label{margin-top:6px}
+#sample{margin-top:12px}
+#summary{white-space:pre-line}
+#assistant[open]{scroll-margin:16px}
+#item-edit,#movement,#effects{scroll-margin-top:12px}
+@media(max-width:480px){.routes,.examples{gap:9px}.routes button{font-size:14px;padding-inline:6px}.examples small{font-size:13px}}

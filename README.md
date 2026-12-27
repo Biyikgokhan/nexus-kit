@@ -6,6 +6,8 @@ Build a small 3D place around a real activity, a memory or a work in progress. G
 
 Extract the ZIP and double-click **Nexus.html** in a desktop browser. Choose English or Turkish. Click **Tour the sample** to enter the studio immediately. Sketch your own room, place objects and take a private walk before exporting. No terminal, account or installation needed.
 
+**Start without code** opens the guided route. Pick **Try walking** for a desk with a playable chime or **Add a listening spot** for your own Spotify or SoundCloud link. Choose **Bring code or a model** for editable Three.js source and the Blender workflow. You can switch routes without losing your draft.
+
 **Türkçe** · [Sihirbazı indir](https://raw.githubusercontent.com/Biyikgokhan/nexus-kit/main/docs/downloads/Nexus-Kit.zip), ZIP’i aç ve **Nexus.html** dosyasına çift tıkla. İlk deneme için **Örnek odayı gez** seçeneğini kullan.
 
 [Four-step guide / Dört adım](docs/WIZARD.md) · [Make your first room](docs/FIRST-ROOM.md) · [Kısa Türkçe rehber](docs/ILK-ODA.md) · [Codex skill](plugins/nexus-interlink/skills/nexus-place/SKILL.md) · [Integrations](docs/INTEGRATIONS.md) · [Roadmap](ROADMAP.md)
@@ -37,6 +39,8 @@ The [fictional room](templates/sound-room.json) uses original procedural models 
 ## Use your own assistant
 
 Draw on the plan or photograph a paper sketch. Add up to three photos. The offline wizard can prepare a text request and a single reference sheet. Review both before sharing in [ChatGPT](https://chatgpt.com/) or [Claude](https://claude.ai/new). Paste the reply back to inspect the proposal before applying it. You can also place everything by hand. This is an interpreted layout. No automatic reconstruction or account linking is required.
+
+A local assistant can use the same brief. With an installed Ollama model you can [connect directly](docs/WIZARD.md#local-agents). Describe what a visitor can do, review the proposed movement, objects and actions, then test the result. Media and purchase links stay under the owner's control.
 
 The [local server option](docs/WIZARD.md#optional-direct-api) can send one request to a configured OpenAI or Anthropic API after explicit consent. It requires a separate API account and may cost money. The offline download never calls those APIs.
 

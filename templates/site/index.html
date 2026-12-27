@@ -9,11 +9,14 @@
 <main>
   <section id="stage">
     <div id="world" tabindex="0" role="region"></div>
+    <span hidden id="reticle" aria-hidden="true"></span>
+    <button hidden id="near"></button>
     <div id="controls" hidden>
       <button data-move="home" data-ui="home"></button>
       <button data-move="walk" data-ui="walk"></button>
       <span id="steps" hidden>
         <button data-move="left">↶</button><button data-move="forward">↑</button><button data-move="back">↓</button><button data-move="right">↷</button>
+        <button id="jump" data-ui="jump" hidden></button>
       </span>
     </div>
   </section>

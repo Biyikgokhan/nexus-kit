@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {assistantBrief,parseLayout} from './guide.js';
+import {assistantBrief,suggestion} from './guide.js';
 const $=s=>document.querySelector(s);
 
 export function setupPlan({read,say,msg,apply,download}){
@@ -8,7 +8,7 @@ export function setupPlan({read,say,msg,apply,download}){
   function sync(){
     revision++;proposal=null;$('#proposal').hidden=true;
     $('#consent').checked=false;
-    $('#prompt').value=assistantBrief(read());
+    $('#prompt').value=assistantBrief({...read(),wishes:$('#wishes').value.trim()});
     $('#sheet').disabled=!marked&&!photos.length;
   }
   function clear(){
@@ -90,12 +90,20 @@ export function setupPlan({read,say,msg,apply,download}){
     sync();
     const {room,language}=read();
     try{
-      proposal=parseLayout($('#reply').value,room.width,room.depth,language);
-      $('#summary').textContent=proposal.map(o=>o.label+' ('+o.x+', '+o.z+')').join(' · ');
+      proposal=suggestion($('#reply').value,room.width,room.depth,language);
+      const c=proposal.controls;
+      const lines=c?[$('#start option[value="'+c.start+'"]').textContent+' · '+$('#pace option[value="'+c.speed+'"]').textContent+
+        (c.jump?say(' · Zıpla',' · Jump'):'')+(c.nearby?say(' · Yakınlık',' · Nearby'):'')]:[];
+      for(const o of proposal.items){
+        const s=proposal.stories.find(t=>t.id===o.id);
+        lines.push(o.label+' ('+o.x+', '+o.z+')'+(s?' · '+$('#action option[value="'+s.action+'"]').textContent+
+          (s.prop?' · '+$('#prop option[value="'+s.prop+'"]').textContent:'')+' — '+s.text:''));
+      }
+      $('#summary').textContent=lines.join('\n');
       $('#proposal').hidden=false;msg('');
     }catch(e){msg(e.message);}
   }
-  $('#reply').oninput=sync;
+  $('#wishes').oninput=$('#reply').oninput=sync;
   $('#review').onclick=review;
   $('#apply').onclick=()=>{if(proposal){apply(proposal);$('#reply').value='';sync();}};
   async function api(body){
@@ -105,7 +113,7 @@ export function setupPlan({read,say,msg,apply,download}){
   }
   if(import.meta.env.DEV && location.hostname==='127.0.0.1'){
     api({provider:'list'}).then(({providers})=>{
-      for(const id of providers)$('#provider').add(new Option(id==='openai'?'OpenAI':'Anthropic',id));
+      for(const id of providers)$('#provider').add(new Option(id==='local'?'Ollama · 127.0.0.1':id==='openai'?'OpenAI':'Anthropic',id));
       $('#api').hidden=!providers.length;
     }).catch(()=>{});
     $('#provider').onchange=sync;
