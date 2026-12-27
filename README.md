@@ -2,7 +2,13 @@
 
 Build a small 3D place around a real activity, a memory or a work in progress. Give it a lasting address on your own domain. Visitors choose what to inspect and when to step through a door to another place. Nexus Interlink connects independently hosted places through HTTPS and an open JSON manifest.
 
-[Make your first room](docs/FIRST-ROOM.md) · [Kısa Türkçe rehber](docs/ILK-ODA.md) · [Codex skill](plugins/nexus-interlink/skills/nexus-place/SKILL.md) · [Integrations](docs/INTEGRATIONS.md) · [Roadmap](ROADMAP.md)
+**[Download the offline wizard · ZIP](https://raw.githubusercontent.com/Biyikgokhan/nexus-kit/main/docs/downloads/Nexus-Kit.zip)**
+
+Extract the ZIP and double-click **Nexus.html** in a desktop browser. Choose English or Turkish. Click **Tour the sample** to enter the studio immediately. Sketch your own room, place objects and take a private walk before exporting. No terminal, account or installation needed.
+
+**Türkçe** · [Sihirbazı indir](https://raw.githubusercontent.com/Biyikgokhan/nexus-kit/main/docs/downloads/Nexus-Kit.zip), ZIP’i aç ve **Nexus.html** dosyasına çift tıkla. İlk deneme için **Örnek odayı gez** seçeneğini kullan.
+
+[Four-step guide / Dört adım](docs/WIZARD.md) · [Make your first room](docs/FIRST-ROOM.md) · [Kısa Türkçe rehber](docs/ILK-ODA.md) · [Codex skill](plugins/nexus-interlink/skills/nexus-place/SKILL.md) · [Integrations](docs/INTEGRATIONS.md) · [Roadmap](ROADMAP.md)
 
 ![A fictional sound workshop with an audio interface selected and the destination disclosed](docs/img/after-rain.png)
 
@@ -28,13 +34,13 @@ Open [the preview](http://127.0.0.1:5195/). Walk in with the on-screen controls 
 
 The [fictional room](templates/sound-room.json) uses original procedural models and a reserved example address. Its editable source lives in my-room/ and its ready preview in my-room/dist/. A yellow Blender report warning means the model budget is unverified. Inspect the [public record](http://127.0.0.1:5195/.well-known/nexus.json) before sharing anything. This workflow makes no deployment or application.
 
-## Prefer a visual editor?
+## Use your own assistant
 
-The hosted wizard can run an earlier version. Use the checkout above for the room command, walking and interactive stories. Use `npm run wizard` with the preview stopped to open this checkout's editor.
+Draw on the plan or photograph a paper sketch. Add up to three photos. The offline wizard can prepare a text request and a single reference sheet. Review both before sharing in [ChatGPT](https://chatgpt.com/) or [Claude](https://claude.ai/new). Paste the reply back to inspect the proposal before applying it. You can also place everything by hand. This is an interpreted layout. No automatic reconstruction or account linking is required.
 
-**Try the live wizard:** [English](https://biyikgokhan.com/nexus-kit/?lang=en) · [Türkçe](https://biyikgokhan.com/nexus-kit/). Choose identity, room, objects and links. Download **Ready-to-publish site ZIP**, extract it and upload its contents to your own HTTPS website's root. **No Node/npm is required for this export.** Include hidden .well-known/ and follow the bilingual START-HERE.txt in the ZIP. Hosting/domain costs remain yours; registry inclusion requires manual review.
+The [local server option](docs/WIZARD.md#optional-direct-api) can send one request to a configured OpenAI or Anthropic API after explicit consent. It requires a separate API account and may cost money. The offline download never calls those APIs.
 
-**Türkçe:** Sihirbazda mekânını düzenle, **Yayına hazır site ZIP’i** indir, içindeki dosyaları kendi HTTPS sitenin köküne yükle. Node/npm gerekmez. Gizli .well-known/ dizinini de yükle; ZIP içindeki START-HERE.txt Türkçe/İngilizce rehberdir. Domain/hosting gideri sana aittir. Fotoğraflar yalnız tarayıcı içi referanstır; yüklenmez, AI’a gönderilmez, ZIP’e girmez. Atlas kaydı ayrı başvuru ve bakımcı incelemesi gerektirir.
+The [hosted editor](https://biyikgokhan.com/nexus-kit/?lang=en) may be an earlier version. The offline ZIP above and `npm run wizard` use this checkout's design.
 
 ### Optional developer workflow / İsteğe bağlı kaynak kod yolu
 
@@ -63,7 +69,7 @@ To edit a ready-to-publish export, reimport its place.json backup into the wizar
 
 ## What the kit includes
 
-- TR/EN wizard: live orbitable Three.js preview, five object types, local reference previews, ready-to-publish site ZIP, separate source ZIP and optional AI brief.
+- TR/EN wizard with an overhead sketch, reference sheet, reviewable layout suggestions, object stories, an in-browser tour and two ZIP exports.
 - Apache-licensed standalone starter: responsive text navigation, procedural room, rendered triangle/draw-call counters, GLB loading and manifests.
 - CLI scaffolding, offline sketch grids, checks, Blender export script and provider-neutral harness.
 - Claude Code and Codex skills, portable plugin manifests, three read-only local MCP tools.
@@ -84,7 +90,7 @@ node ../nexus-kit/bin/nexus-kit.mjs harness --provider=codex
 # alternatively: --provider=claude-code
 ```
 
-[Integrations](docs/INTEGRATIONS.md) covers Blender, Claude, Codex and ChatGPT. You choose whether to share references with an AI provider. The wizard makes no provider calls.
+[Integrations](docs/INTEGRATIONS.md) covers Blender, Claude, Codex and ChatGPT. You choose whether to share references with an AI provider. The portable wizard makes no provider calls.
 
 ## Host yourself, request a connection / Kendin barındır, bağlantı iste
 

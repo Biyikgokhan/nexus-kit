@@ -1,120 +1,220 @@
 import './style.css';
 import { zipSync, strToU8 } from 'fflate';
 import { createWorld } from '../templates/site/src/world.js';
-import { starterFiles, aiBrief } from '../lib/starter.mjs';
+import { starterFiles } from '../lib/starter.mjs';
 import { readySiteFiles } from '../lib/ready-site.mjs';
 import readyRuntime from 'virtual:nexus-ready-runtime';
-import { manifestFrom, validateManifest, slug } from '../lib/manifest.mjs';
+import { slug } from '../lib/manifest.mjs';
 import license from '../LICENSE-APACHE?raw';
 
 const sources = Object.fromEntries(Object.entries(import.meta.glob('../templates/site/**/*', {query:'?raw',import:'default',eager:true})).map(([p,s])=>[p.replace('../templates/site/',''),s]));
 sources['public/.nojekyll']=''; sources.LICENSE=license;
 const $=s=>document.querySelector(s), message=$('#message');
-let step=0, language=new URLSearchParams(location.search).get('lang')==='en'?'en':'tr', world, photos=[], firstRelation="portal", extraLinks=[], importedOptions={}, lastMetrics;
-const say=(tr,en)=>language==='tr'?tr:en;
-const types={table:['Masa','Table'],seat:['Koltuk','Seat'],plant:['Bitki','Plant'],frame:['Eser','Artwork'],portal:['Geçit','Portal']};
-const seedLabels={worktable:['Çalışma masası','Workbench'],plant:['Bitki','Plant'],seat:['Birlikte düşün','Think together'],portal:['Başka bir dünya','Another world']};
-let items=[{id:'worktable',type:'table',x:0,z:-.8,label:''},{id:'plant',type:'plant',x:-2.7,z:-2,label:''},{id:'seat',type:'seat',x:2,z:0,label:''},{id:'portal',type:'portal',x:2.7,z:-2.5,label:''}];
+import sample from '../templates/sound-room.json';
+import {fromPlan, offlinePage} from './guide.js';
+import {setupPlan} from './plan.js';
 
-function read(){return {...importedOptions,id:importedOptions.id||slug($('#name').value),name:$('#name').value,kind:$('#kind').value,url:$('#url').value,description:$('#description').value,language,room:{width:Number($('#width').value),depth:Number($('#depth').value),items},links:[...($('#link-url').value?[{object:$('#link-label').value,relation:firstRelation,url:$('#link-url').value}]:[]),...extraLinks]};}
-function metrics(m){lastMetrics=m;$('#metrics').textContent=m.triangles.toLocaleString(language==='tr'?'tr-TR':'en-US')+say(' üçgen · ',' tris · ')+m.drawCalls+say(' çizim',' calls');}
-function translate(){
- document.documentElement.lang=language;document.title=say('Nexus Kit — Mekânını kur','Nexus Kit — Build your place');
- $('#language').value=language;$('#language').setAttribute('aria-label',say('Dil','Language'));
- document.querySelectorAll('[data-tr]').forEach(el=>{const value=el.dataset[language];if(el.tagName==='H1')el.innerHTML=value;else el.textContent=value;});
- for(const [id,tr,en]of [['name','Açık Atölye','Open Studio'],['description','Birlikte üretmek ve fikir paylaşmak için küçük bir atölye.','A small studio for making things and sharing ideas.']])if(!$('#'+id).dataset.edited)$('#'+id).value=say(tr,en);
- for(const item of items)if(seedLabels[item.id])item.label=seedLabels[item.id][language==='tr'?0:1];
- $('#world').setAttribute('aria-label',say('3B önizleme. Döndürmek için sürükle, yaklaşmak için kaydır.','3D preview. Drag to orbit, scroll to zoom.'));
- $('.steps').setAttribute('aria-label',say('Kurulum adımları','Setup steps'));
- $('#item-type').setAttribute('aria-label',say('Nesne türü','Object type'));
- renderItems();if(lastMetrics)metrics(lastMetrics);message.textContent='';
+
+const all=s=>document.querySelectorAll(s);
+let step=0,language=new URLSearchParams(location.search).get('lang')==='en'?'en':'tr';
+let world,active=0,options={},extraLinks=[],relation='portal',stories=[],counter=0;
+let items=[
+  {id:'desk',type:'table',x:-1,z:-1,label:''},
+  {id:'chair',type:'seat',x:1.6,z:1,label:''},
+  {id:'leaf',type:'plant',x:-2.6,z:1.45,label:''},
+  {id:'art',type:'frame',x:0,z:-2.8,label:''}
+];
+const say=(tr,en)=>language==='tr'?tr:en;
+const msg=text=>{message.textContent=text;};
+const value=id=>$('#'+id).value.trim();
+const typeName=type=>$('#item-type option[value="'+type+'"]').textContent;
+const selected=()=>items[active];
+const storyFor=o=>stories.find(s=>s.id===o.id);
+const display=o=>o.label||typeName(o.type);
+const dimensions=()=>({width:Number(value('width')),depth:Number(value('depth'))});
+
+function read(){
+  return {...options,language,name:value('name'),kind:value('kind'),description:value('description'),
+    url:value('url')||'https://preview.invalid/',stories,
+    room:{...dimensions(),items:items.map(o=>({...o,label:display(o)}))},
+    links:[...(value('link-url')?[{object:value('link-label'),relation,url:value('link-url')}]:[]),...extraLinks]};
 }
-function show(){document.querySelectorAll('[data-panel]').forEach(el=>el.hidden=Number(el.dataset.panel)!==step);document.querySelectorAll('[data-step]').forEach(el=>{el.classList.toggle('active',Number(el.dataset.step)===step);el.setAttribute('aria-current',Number(el.dataset.step)===step?'step':'false');});$('#previous').disabled=step===0;$('#next').hidden=step===2;message.textContent='';}
-function refresh(){const p=read();if(p.room.width>=3&&p.room.width<=16&&p.room.depth>=3&&p.room.depth<=16)world?.update(p);}
-function renderItems(){
- const list=$('#items');list.replaceChildren();
- for(const [i,item]of items.entries()){
-  const row=document.createElement('div');row.className='item';
-  const heading=document.createElement('div');heading.className='item-heading';
-  const label=document.createElement('input');label.value=item.label;label.maxLength=80;label.setAttribute('aria-label',say('Nesne '+(i+1)+' etiketi','Object '+(i+1)+' label'));
-  label.addEventListener('input',()=>{item.label=label.value;delete seedLabels[item.id];});
-  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',say('Nesne '+(i+1)+' kaldır','Remove object '+(i+1)));
-  remove.addEventListener('click',()=>{items.splice(i,1);if(importedOptions.stories)importedOptions.stories=importedOptions.stories.filter(s=>s.id!==item.id);renderItems();refresh();});heading.append(label,remove);row.append(heading);
-  const pair=document.createElement('div');pair.className='pair';
-  for(const axis of ['x','z']){
-   const l=document.createElement('label'),text=document.createElement('span'),slider=document.createElement('input');
-   slider.type='range';const bound=Number($(axis==='x'?'#width':'#depth').value)/2;slider.min=-bound;slider.max=bound;slider.step=.1;slider.value=item[axis];
-   text.textContent=axis.toUpperCase()+' · '+item[axis].toFixed(1)+' m';slider.setAttribute('aria-label',types[item.type][language==='tr'?0:1]+' '+(i+1)+' '+axis);
-   slider.addEventListener('input',()=>{item[axis]=Number(slider.value);text.textContent=axis.toUpperCase()+' · '+item[axis].toFixed(1)+' m';refresh();});l.append(text,slider);pair.append(l);
-  }
-  row.append(pair);
-  const story=importedOptions.stories?.find(s=>s.id===item.id);
-  if(story || item.target) {
-   const info=document.createElement('small');
-   info.style.overflowWrap='anywhere';
-   info.textContent=[story?.text,item.target,story?.product && (say('Ürün','Product')+' · '+story.product.disclosure+' · '+story.product.url)].filter(Boolean).join(' — ');
-   row.append(info);
-   if(story?.product){
-    const clear=document.createElement('button');clear.type='button';clear.textContent=say('Ürün bağlantısını kaldır','Remove product link');
-    clear.onclick=()=>{delete story.product;renderItems();};row.append(clear);
-   }
-  }
-  list.append(row);
- }
+
+function refresh(){
+  const p=read(),{width,depth}=p.room;
+  $('#title').textContent=p.name;
+  $('#size').textContent=width+' × '+depth+' m';
+  if(width>=3&&width<=16&&depth>=3&&depth<=16) world?.update(p);
+  if(step===2)plan.map(items,active);
+  if(step===3)destinations();
 }
+function destinations(){
+  const p=read(),list=$('#destinations');
+  list.replaceChildren();
+  $('#warning').textContent=!value('url')||/\.(example|invalid|test)(?:\/|$)/.test(p.url)
+    ? say('Yerel taslak. Yayından önce kendi site adresini ekle.','Local draft. Add your website address before publishing.'):'';
+  for(const link of [...extraLinks,...items.filter(o=>o.target),...stories.filter(s=>s.product).map(s=>s.product)]){
+    const line=document.createElement('p');
+    line.textContent=[link.disclosure||link.label||link.object,link.target||link.url].join(' · ');
+    if(extraLinks.includes(link)){
+      const b=document.createElement('button');b.textContent=say('Kaldır','Remove');b.type='button';
+      b.onclick=()=>{extraLinks=extraLinks.filter(l=>l!==link);destinations();};line.append(b);
+    }
+    list.append(line);
+  }
+}
+function edit(){
+  const o=selected();
+  $('#selected').replaceChildren(...items.map((it,i)=>new Option((i+1)+' · '+display(it),String(i))));
+  $('#selected').value=String(active);
+  $('#item-edit').hidden=!o;
+  if(!o)return;
+  const story=storyFor(o);
+  const {width,depth}=dimensions();
+  for(const [axis,bound] of [['x',width/2],['z',depth/2]]){
+    const range=$('#'+axis);range.min=-bound;range.max=bound;range.value=o[axis];
+  }
+  $('#label').value=o.label;$('#label').placeholder=typeName(o.type);
+  $('#story').value=story?.text||'';$('#prop-field').hidden=o.type!=='table';
+  $('#prop').value=story?.prop||'';$('#target').value=o.target||'';
+  $('#product').replaceChildren();
+  if(story?.product){
+    const b=document.createElement('button');b.type='button';b.textContent=say('Ürün bağlantısını kaldır','Remove product link');
+    b.onclick=()=>{delete story.product;edit();refresh();};
+    $('#product').append(story.product.disclosure+' · '+story.product.url,b);
+  }
+}
+function changeStory(){
+  const o=selected(), old=storyFor(o);
+  stories=stories.filter(s=>s!==old);
+  if(value('story')||value('prop')||old?.product)
+    stories.push({id:o.id,text:value('story'),...(value('prop')?{prop:value('prop')}:{ }),
+      ...(old?.product?{product:old.product}:{})});
+  refresh();
+}
+$('#story').oninput=$('#prop').onchange=changeStory;
+$('#label').oninput=e=>{
+  selected().label=e.target.value;
+  $('#selected').options[active].text=(active+1)+' · '+display(selected());
+};
+$('#target').oninput=()=>{selected().target=value('target');};
+for(const axis of ['x','z'])$('#'+axis).oninput=e=>{selected()[axis]=Math.round(Number(e.target.value)*100)/100;refresh();};
+$('#selected').onchange=e=>{active=Number(e.target.value);edit();refresh();};
+$('#add').onclick=()=>{
+  if(items.length>=24)return msg(say('En fazla 24 eşya.','Limit of 24 objects.'));
+  let id;do{id='piece-'+(++counter);}while(items.some(o=>o.id===id));
+  items.push({id,type:value('item-type'),label:'',x:0,z:0});
+  active=items.length-1;edit();refresh();
+};
+$('#remove').onclick=()=>{
+  stories=stories.filter(s=>s.id!==selected().id);items.splice(active,1);active=0;edit();refresh();
+};
+$('#map').onclick=e=>{
+  if(!selected())return;
+  const r=e.currentTarget.getBoundingClientRect(),{width,depth}=dimensions();
+  Object.assign(selected(),fromPlan((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,width,depth));
+  edit();refresh();
+};
 function download(name,data,type){
- const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
- a.href=url;a.download=name;a.textContent=say('İndirmeyi aç: ','Open download: ')+name;
- // Keep a real visible link available if the browser blocks the automatic download.
- message.replaceChildren(a);a.click();
- setTimeout(()=>URL.revokeObjectURL(url),120000);
+  const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
+  a.href=url;a.download=name;a.textContent=say('İndirmeyi aç · ','Open download · ')+name;
+  message.replaceChildren(a);a.click();setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
-document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{step=Number(b.dataset.step);show();}));
-$('#next').onclick=()=>{step=Math.min(2,step+1);show();};$('#previous').onclick=()=>{step=Math.max(0,step-1);show();};
-$('#language').onchange=e=>{language=e.target.value;translate();};
-$('#form').onsubmit=e=>e.preventDefault();
-$('#form').addEventListener('input',e=>{if(['name','description'].includes(e.target.id))e.target.dataset.edited='true';if(['width','depth'].includes(e.target.id)){renderItems();refresh();}});
-$('#add').onclick=()=>{if(items.length>=24){message.textContent=say('En fazla 24 nesne ekleyebilirsin.','You can add at most 24 objects.');return;}const type=$('#item-type').value;items.push({id:crypto.randomUUID().slice(0,8),type,x:0,z:0,label:types[type][language==='tr'?0:1]});renderItems();refresh();};
-$('#photos').onchange=e=>{
- photos.forEach(URL.revokeObjectURL);photos=[];$('#references').replaceChildren();
- for(const f of [...e.target.files].slice(0,4)){
-  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024){message.textContent=say('Yalnız JPEG/PNG/WebP; referans başına en fazla 10 MB.','JPEG/PNG/WebP only; at most 10 MB per reference.');continue;}
-  const url=URL.createObjectURL(f);photos.push(url);const img=document.createElement('img');img.src=url;img.alt=say('Yerel referans','Local reference');$('#references').append(img);
- }
-};
-$('#brief').onclick=()=>download('nexus-design-brief-'+language+'.txt',aiBrief(read()),'text/plain');
-$('#import').onchange=async e=>{
- try{
-  const f=e.target.files[0];if(!f)return;
-  if(f.size>256*1024)throw Error(say('JSON 256 KB’tan küçük olmalı.','JSON must be smaller than 256 KB.'));
-  let p;try{p=JSON.parse(await f.text());}catch{throw Error(say('Dosya geçerli bir JSON değil.','This file is not valid JSON.'));}
-  let m;try{m=manifestFrom(p);}catch{throw Error(say('JSON yapısını kontrol et: room.items ve links liste olmalı.','Check the JSON structure: room.items and links must be lists.'));}
-  const errors=validateManifest(m,language);if(errors.length)throw Error(errors.join('\n'));
-  if(!m.room)throw Error(say('Bu sihirbaz için bir oda gerekli.','This wizard requires a room.'));
-  // Preserve only validated public options when editing an exported project.
+function show(next){
+  if(next>0 && (value('name').length<2 || !$('#name').checkValidity()))return msg(say('Odaya en az iki harfli bir isim ver.','Choose a room name with at least two letters.'));
+  if(next>=2 && (!$('#width').reportValidity()||!$('#depth').reportValidity()))return;
+  if(next===3){
+    try{
+      if(stories.some(s=>!s.text))throw Error(say('Masa modeline veya ürününe kısa bir hikâye ekle.','Add a short story to your table model or product.'));
+      starterFiles(read(),sources);
+    }catch(e){return msg(e.message);}
+  }
+  step=next;
+  all('[data-panel]').forEach(el=>el.hidden=Number(el.dataset.panel)!==step);
+  all('[data-step]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.step)===step?'step':'false'));
+  $('#previous').hidden=step===0;$('#next').hidden=step===3;
+  $('#next').textContent=[say('Krokiye geç','Add a plan'),say('Eşyaları düzenle','Arrange objects'),say('Odamı tamamla','Finish room')][step]+' →';
+  msg('');edit();refresh();
+  if(step===1)plan.sync();
+  window.scrollTo(0,0);
+}
+function translate(){
+  document.documentElement.lang=language;document.title=say('Nexus Kit — Odanı kur','Nexus Kit — Build your room');
+  $('#language').value=language;
+  all('[data-tr]').forEach(el=>el.textContent=el.dataset[language]);
+  for(const [id,tr,en] of [['name','Benim odam','My room'],['description','Burada müzik yapıyorum.','This is where I make music.']])
+    if(!$('#'+id).dataset.edited)$('#'+id).value=say(tr,en);
+  for(const [id,tr,en] of [['world','3B önizleme','3D preview'],['item-type','Eşya türü','Object type'],['paper','Kroki çiz','Draw sketch'],['map','Yerleşim','Plan'],['language','Dil','Language']])
+    $('#'+id).setAttribute('aria-label',say(tr,en));
+  show(step);
+}
+function importRoom(p){
   const clean=JSON.parse(starterFiles(p,sources)['place.json']);
-  for(const key of ['name','url','kind','description']){$('#'+key).value=m[key];$('#'+key).dataset.edited='true';}
-  importedOptions={id:clean.id,palette:clean.palette,translations:clean.translations,stories:clean.stories};
-  firstRelation=clean.links[0]?.relation||'portal';
-  $('#width').value=m.room.width;$('#depth').value=m.room.depth;items=m.room.items;
-  for(const id of Object.keys(seedLabels))delete seedLabels[id];
-  extraLinks=clean.links.slice(1);$('#link-label').value=clean.links[0]?.object||'';$('#link-url').value=clean.links[0]?.url||'';
-  renderItems();refresh();message.textContent=say('JSON alındı. Dışa aktarmadan önce gözden geçir.','JSON imported. Review before exporting.')+(extraLinks.length?say(' Ek bağlantılar korunuyor: ',' Additional links preserved: ')+extraLinks.length:'');
- }catch(err){message.textContent=err.message;}
+  const {id,palette,translations,room,links}=clean;
+  options={id,palette,translations};stories=clean.stories;items=room.items;active=0;
+  for(const key of ['name','url','kind','description']){$('#'+key).value=clean[key];$('#'+key).dataset.edited='true';}
+  $('#width').value=room.width;$('#depth').value=room.depth;
+  relation=links[0]?.relation||'portal';extraLinks=links.slice(1);
+  $('#link-label').value=links[0]?.object||'';$('#link-url').value=links[0]?.url||'';
+  plan.reset();show(2);msg(say('Yedek açıldı. Bağlantıları gözden geçir.','Backup loaded. Review all links.'));
+}
+$('#import').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try {
+    if(f.size>262144)throw Error(say('Yedek 256 KB altında olmalı.','Backup must be under 256 KB.'));
+    importRoom(JSON.parse(await f.text()));
+  }catch(err){msg(err instanceof SyntaxError?say('Bu yedek okunamadı.','Unreadable backup.'):err.message);}
+  e.target.value='';
 };
-$('#download').onclick=()=>{
- try{
-  const p=read(),files=readySiteFiles(p,sources,readyRuntime);
-  download(slug(p.name)+'-site.zip',zipSync(Object.fromEntries(Object.entries(files).map(([name,text])=>[name,strToU8(text)]))),'application/zip');
-  message.append(document.createTextNode(say(' — ZIP’i aç; içindekileri kendi HTTPS sitenin köküne yükle. Node/npm gerekmez. START-HERE.txt rehberini izle.',' — Extract and upload the contents to your own HTTPS site root. No Node/npm needed. Follow START-HERE.txt.')));
- }catch(err){message.textContent=err.message;}
+function visit(p){
+  try{
+    const html=offlinePage(readySiteFiles(p,sources,readyRuntime));
+    const dialog=$('#tour');
+    dialog.querySelector('b').textContent=say('Önizleme · Dış bağlantılar kapalı','Preview · External links disabled');
+    dialog.querySelector('iframe').srcdoc=html.replace('<body>','<body><script>document.addEventListener("click",e=>{if(e.target.closest("a"))e.preventDefault()},true);<\/script>').replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; script-src &apos;unsafe-inline&apos;; img-src data: blob:">');
+    dialog.showModal();
+  }catch(e){msg(e.message);}
+}
+$('#tour').onclose=()=>{$('#tour iframe').removeAttribute('srcdoc');};
+$('#close').onclick=()=>$('#tour').close();
+$('#sample').onclick=()=>visit({...sample,language});
+$('#visit').onclick=()=>visit(read());
+$('#home').onclick=()=>world?.move('home');
+$('#save').onclick=()=>{try{download('place.json',starterFiles(read(),sources)['place.json'],'application/json');}catch(e){msg(e.message);}};
+for(const id of ['download','download-source'])$('#'+id).onclick=()=>{
+  try{
+    const p=read(),files=id==='download'?readySiteFiles(p,sources,readyRuntime):starterFiles(p,sources);
+    download(slug(p.name)+(id==='download'?'-site.zip':'-source.zip'),zipSync(Object.fromEntries(Object.entries(files).map(([path,data])=>[path,strToU8(data)]))),'application/zip');
+  }catch(e){msg(e.message);}
 };
-$('#download-source').onclick=()=>{
- try{
-  const p=read(),files=starterFiles(p,sources);
-  download(slug(p.name)+'-source.zip',zipSync(Object.fromEntries(Object.entries(files).map(([name,text])=>[name,strToU8(text)]))),'application/zip');
-  message.append(document.createTextNode(say(' — ZIP’i aç, npm install ve npm run dev çalıştır.',' — Extract, run npm install and npm run dev.')));
- }catch(err){message.textContent=err.message;}
-};
-translate();show();
-try{world=createWorld($('#world'),read(),metrics);}catch{$('#fallback').hidden=false;}
+const plan=setupPlan({read,say,msg,download,apply(next){
+  items=next;active=0;stories=[];show(2);
+}});
+all('[data-step]').forEach(b=>b.onclick=()=>show(Number(b.dataset.step)));
+$('#previous').onclick=()=>show(step-1);$('#next').onclick=()=>show(step+1);
+$('#language').onchange=e=>{language=e.target.value;translate();plan.sync();};
+$('#form').onsubmit=e=>e.preventDefault();
+$('#form').addEventListener('input',e=>{
+  if(['name','description'].includes(e.target.id)){
+    e.target.dataset.edited='true';
+    if(options.translations)for(const lang of Object.keys(options.translations))delete options.translations[lang][e.target.id];
+    $('#title').textContent=value('name');
+  }
+  if(['width','depth'].includes(e.target.id)){refresh();plan.sync();}
+  if(['url','link-url','link-label'].includes(e.target.id))destinations();
+});
+for(const id of ['width','depth']){
+  $('#'+id).required=true;
+  $('#'+id).onchange=()=>{
+    const {width,depth}=dimensions();
+    if(width>=3&&depth>=3&&width<=16&&depth<=16){
+      for(const o of items){
+        o.x=Math.max(-width/2,Math.min(width/2,o.x));
+        o.z=Math.max(-depth/2,Math.min(depth/2,o.z));
+      }
+      refresh();
+    }
+  };
+}
+translate();
+try{world=createWorld($('#world'),read());}catch{$('#fallback').hidden=false;$('#world').hidden=true;$('#home').hidden=true;}

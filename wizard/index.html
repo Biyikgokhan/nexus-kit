@@ -1,9 +1,94 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus Kit — Mekânını kur</title><meta name="color-scheme" content="dark"></head><body>
-<header><a class="brand" href="https://gokhanbiyik.com/nexus/">N<span>↗</span> NEXUS INTERLINK</a><span class="edition" data-tr="AÇIK ARAÇLAR / 0.3" data-en="OPEN TOOLKIT / 0.3">AÇIK ARAÇLAR / 0.3</span><select id="language" aria-label="Language"><option value="tr">TR</option><option value="en">EN</option></select></header>
-<main><section class="intro"><p class="eyebrow" data-tr="BAĞIMSIZ MEKÂNLAR. ORTAK BİR EVREN." data-en="INDEPENDENT PLACES. A SHARED UNIVERSE."></p><h1 data-tr="Bir mekân kur.<br>Bir dünyaya bağlan." data-en="Make a place.<br>Connect a world."></h1><p data-tr="Atölyen, stüdyon, küçük dükkânın. Kendi araçların, kendi alan adın. İlk taslağı burada kur; ayrıntıları Blender’da veya AI yardımcınla geliştir." data-en="Your atelier, studio, little shop. Your tools, your domain. Shape a first draft here; refine it in Blender or with your AI assistant."></p></section>
-<div class="workspace"><section class="preview"><div class="preview-top"><span data-tr="01 / CANLI DİYORAMA" data-en="01 / LIVE DIORAMA"></span><span class="live" data-tr="● YEREL" data-en="● LOCAL"></span></div><div id="world" aria-label="3D preview: drag to orbit and scroll to zoom"></div><div class="preview-bottom"><span data-tr="Sürükle: döndür · Kaydır: yaklaş" data-en="Drag: orbit · Scroll: zoom"></span><span id="metrics"></span></div><p id="fallback" hidden data-tr="3B açılamadı. Form, yerleşim listesi ve dışa aktarma çalışır." data-en="3D unavailable. The form, layout list and export still work."></p></section>
-<section class="editor"><nav class="steps" aria-label="Setup steps"><button data-step="0" class="active" data-tr="1 Kimlik" data-en="1 Identity"></button><button data-step="1" data-tr="2 Yerleşim" data-en="2 Layout"></button><button data-step="2" data-tr="3 Bağlan" data-en="3 Connect"></button></nav>
-<form id="form"><div data-panel="0"><h2 data-tr="Mekânın bir hikâyesi var." data-en="Your place has a story."></h2><label><span data-tr="Mekân adı" data-en="Place name"></span><input id="name" required minlength="2" maxlength="70" value="Açık Atölye"></label><label><span data-tr="HTTPS site adresin" data-en="Your HTTPS site URL"></span><input id="url" type="url" required value="https://my-studio.example/"></label><label><span data-tr="Mekân türü" data-en="Place type"></span><select id="kind"><option value="studio" data-tr="Atölye" data-en="Studio"></option><option value="gallery" data-tr="Galeri" data-en="Gallery"></option><option value="shop" data-tr="Dükkân" data-en="Shop"></option><option value="garden" data-tr="Bahçe" data-en="Garden"></option><option value="simulation" data-tr="Dijital dünya" data-en="Digital world"></option></select></label><label><span data-tr="Kısa hikâye" data-en="Short story"></span><textarea id="description" maxlength="600" rows="3">Birlikte üretmek ve fikir paylaşmak için küçük bir atölye.</textarea></label><p class="note" data-tr="Örnek alan adını yayın öncesi kendi adresinle değiştir. Konum paylaşman gerekmez." data-en="Replace the example domain with your own before publishing. Location is optional."></p></div>
-<div data-panel="1" hidden><h2 data-tr="Küçük başla. Sana benzesin." data-en="Start small. Make it yours."></h2><div class="pair"><label><span data-tr="Genişlik (m)" data-en="Width (m)"></span><input id="width" type="number" min="3" max="16" step=".1" value="8"></label><label><span data-tr="Derinlik (m)" data-en="Depth (m)"></span><input id="depth" type="number" min="3" max="16" step=".1" value="6"></label></div><div class="pair"><select id="item-type" aria-label="Object type"><option value="table" data-tr="Masa" data-en="Table"></option><option value="seat" data-tr="Koltuk" data-en="Seat"></option><option value="plant" data-tr="Bitki" data-en="Plant"></option><option value="frame" data-tr="Eser" data-en="Artwork"></option><option value="portal" data-tr="Geçit" data-en="Portal"></option></select><button type="button" id="add" data-tr="+ Nesne ekle" data-en="+ Add object"></button></div><div id="items"></div><label><span data-tr="Referans fotoğrafları / kroki (yalnız önizleme)" data-en="Reference photos / sketch (preview only)"></span><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div id="references"></div><p class="note" data-tr="Fotoğraflar yüklenmez veya ZIP’e eklenmez. Oda taslağı otomatik fotoğraf rekonstrüksiyonu değildir." data-en="Photos are not uploaded or included in the ZIP. This draft is not automatic photo reconstruction."></p></div>
-<div data-panel="2" hidden><h2 data-tr="Bir kapı, başka bir dünyaya." data-en="A door to another world."></h2><label><span data-tr="Bağlantı adı" data-en="Link label"></span><input id="link-label" maxlength="80" value="Nexus Atlas"></label><label><span data-tr="Hedef HTTPS adresi" data-en="Destination HTTPS URL"></span><input id="link-url" type="url" value="https://biyikgokhan.com/nexus/"></label><button type="button" id="brief" data-tr="AI için tasarım özetini indir" data-en="Download a brief for your AI"></button><label><span data-tr="AI / araç çıktısı place.json içe aktar" data-en="Import place.json from your AI / tools"></span><input id="import" type="file" accept=".json,application/json"></label><p class="note" data-tr="Claude veya ChatGPT’ye özeti ver; yalnız paylaşmak istediğin referansları sen ekle. JSON çıktısını burada içe aktar." data-en="Give the brief to Claude or ChatGPT, adding only references you choose to share. Import the returned JSON here."></p><a href="https://github.com/Biyikgokhan/nexus-kit/issues/new?template=place-connection.yml" target="_blank" rel="noopener noreferrer" data-tr="Yayınladıktan sonra bağlantı talebi aç ↗" data-en="After publishing, request a connection ↗"></a><button type="button" id="download" class="primary" data-tr="Yayına hazır siteyi indir ↗" data-en="Download ready-to-publish site ↗"></button><p class="note" data-tr="Node/npm gerekmez. ZIP'i açıp içindekileri kendi HTTPS sitenin köküne yükle; .well-known dizinini de dahil et. START-HERE.txt içinde Türkçe/İngilizce adımlar var. Domain/hosting sana aittir. Atlas kaydı ayrı inceleme gerektirir." data-en="No Node/npm required. Extract and upload the contents to your own HTTPS site root, including .well-known. START-HERE.txt has English/Turkish steps. You supply domain/hosting. Atlas listing requires separate review."></p><button type="button" id="download-source" data-tr="Geliştiriciler için kaynak kodu indir" data-en="Download source for developers"></button><p class="note" data-tr="İsteğe bağlı kaynak paketi, kod düzenlemek için Node 22.12+ ve npm gerektirir." data-en="The optional source package needs Node 22.12+ and npm for code development."></p></div></form><p id="message" role="status" aria-live="polite"></p><div class="navigation"><button id="previous" data-tr="← Geri" data-en="← Back"></button><button id="next" data-tr="Devam →" data-en="Continue →"></button></div></section></div>
-<section class="principles"><article><span>01</span><h3 data-tr="Mekân senin." data-en="Own your place."></h3><p data-tr="Dosyaların, alan adın ve yaratıcı seçimlerin sende kalır." data-en="Keep your files, domain and creative choices."></p></article><article><span>02</span><h3 data-tr="Araçlarını seç." data-en="Choose your tools."></h3><p data-tr="Blender, GLB üreten araçlar veya isteğe bağlı AI yardımı." data-en="Blender, tools that export GLB, or optional AI assistance."></p></article><article><span>03</span><h3 data-tr="Birbirine referans ver." data-en="Reference one another."></h3><p data-tr="Bağımsız dünyalar HTTPS bağlantılarıyla buluşur." data-en="Independent worlds meet through HTTPS links."></p></article></section></main><footer><span data-tr="GPL-3.0-or-later araçlar · Apache-2.0 şablonlar ve protokol · Hesap gerekmez · Takip yok" data-en="GPL-3.0-or-later tooling · Apache-2.0 templates & protocol · No account · No tracking"></span> · <a href="https://github.com/Biyikgokhan/nexus-kit" data-tr="Kaynak ve kurulum" data-en="Source and setup"></a></footer><script type="module" src="./main.js"></script></body></html>
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus Kit</title><meta name="referrer" content="no-referrer">
+</head><body>
+<header>
+  <strong class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 26V10L18 2l15 8v16l-15 8zM3 10l15 9 15-9M18 19v15" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 24V12l12 7V8" fill="none" stroke="#ff704a" stroke-width="4"/></svg>Nexus Kit</strong>
+  <nav class="steps" aria-label="Setup steps"><button type="button" data-step="0" data-tr="1  Oda" data-en="1  Room"></button><button type="button" data-step="1" data-tr="2  Kroki" data-en="2  Plan"></button><button type="button" data-step="2" data-tr="3  Eşyalar" data-en="3  Objects"></button><button type="button" data-step="3" data-tr="4  Gez" data-en="4  Visit"></button></nav>
+  <select id="language" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select>
+</header>
+<main>
+<section class="preview">
+  <div class="bar"><b id="title"></b><button type="button" id="home" class="" data-tr="Görünümü sıfırla" data-en="Reset view"></button></div>
+  <div id="world"></div>
+  <div id="fallback" hidden><span data-tr="3B görünüm açılamadı. Krokiyi, listeyi ve indirmeyi kullanabilirsin." data-en="3D unavailable. Use the plan, object list and downloads."></span></div>
+  <div class="bar hint"><span data-tr="Sürükleyerek döndür, kaydırarak yaklaş." data-en="Drag to turn, scroll to zoom."></span><b id="size"></b></div>
+</section>
+<section class="editor">
+<form id="form" autocomplete="off">
+<section data-panel="0">
+<h1 data-tr="Senin odan nasıl bir yer?" data-en="What happens in your room?"></h1>
+<p data-tr="Bir isim ve burada yaptığın bir şeyle başla. İstersen önce örnekte dolaş." data-en="Start with a name and something you do here. Or explore the sample first."></p>
+<button type="button" id="sample" class="soft" data-tr="Örnek odayı gez  ↗" data-en="Tour the sample  ↗"></button>
+<label><span data-tr="Odanın adı" data-en="Room name"></span><input id="name" required minlength="2" maxlength="70"></label>
+<label><span data-tr="Burada ne yapıyorsun?" data-en="What do you do here?"></span><textarea id="description" rows="3" maxlength="600"></textarea></label>
+<label><span data-tr="Mekân türü" data-en="Type of place"></span><select id="kind"><option value="studio" data-tr="Oda veya atölye" data-en="Room or studio"></option><option value="gallery" data-tr="Galeri" data-en="Gallery"></option><option value="garden" data-tr="Bahçe" data-en="Garden"></option><option value="simulation" data-tr="Dijital dünya" data-en="Digital world"></option><option value="shop" data-tr="Dükkân" data-en="Shop"></option></select></label>
+<details><summary data-tr="Kaydettiğim odayı aç" data-en="Open a saved room"></summary>
+<label><span data-tr="Kendi place.json yedeğin" data-en="Your place.json backup"></span><input id="import" type="file" accept=".json,application/json"></label>
+<p data-tr="Mevcut taslağın yerine geçer. Sadece güvendiğin yedekleri aç." data-en="Replaces the current draft. Open only trusted backups."></p></details>
+</section>
+<section data-panel="1" hidden>
+<h1 data-tr="Yukarıdan bak." data-en="Look from above."></h1>
+<p data-tr="Kâğıda duvarları, kapıyı ve masayı çiz. Giriş aşağıda olsun. Fotoğrafını ekle ya da aşağıya çiz. Hepsi isteğe bağlı." data-en="Sketch the walls, door and desk with the entrance at the bottom. Add a picture of the sketch or draw below. Everything here is optional."></p>
+<div class="pair"><label><span data-tr="Genişlik (m)" data-en="Width (m)"></span><input id="width" type="number" min="3" max="16" step="any" value="8"></label><label><span data-tr="Derinlik (m)" data-en="Depth (m)"></span><input id="depth" type="number" min="3" max="16" step="any" value="6"></label></div>
+<small data-tr="3–16 metre. Bilmiyorsan 8 × 6 kalsın." data-en="3–16 metres. Leave 8 × 6 if unsure."></small>
+<label><span data-tr="Kuş bakışı kroki" data-en="Overhead sketch"></span><input id="sketch" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<canvas id="paper" width="800" height="480" aria-label="Sketch"></canvas>
+<div class="line"><span data-tr="↑ Giriş" data-en="↑ Entrance"></span><button type="button" id="clear" class="" data-tr="Çizimi temizle" data-en="Clear sketch"></button></div>
+<label><span data-tr="Üç farklı köşeden oda fotoğrafı" data-en="Room photos from up to three corners"></span><input id="photos" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+<div id="references"></div>
+<small data-tr="JPEG, PNG veya WebP. Dosya başına en çok 10 MB. Yüzleri ve adresleri gizle. Görseller oda dosyalarına girmez." data-en="JPEG, PNG or WebP. Up to 10 MB each. Hide faces and addresses. Images stay out of the exported room."></small>
+<details id="assistant"><summary data-tr="ChatGPT veya Claude ile yerleştir" data-en="Plan with ChatGPT or Claude"></summary>
+<p data-tr="1. Metni kopyala. Görsel eklediysen tek sayfalık görseli indirip incele." data-en="1. Copy the text. If using pictures, download and review the reference sheet."></p>
+<div class="line"><button type="button" id="copy" class="" data-tr="Metni kopyala" data-en="Copy text"></button><button type="button" id="sheet" class="" data-tr="Görseli indir" data-en="Save sheet"></button></div>
+<textarea rows="4" readonly id="prompt" aria-label="Brief"></textarea>
+<p data-tr="2. Kendi sohbetini aç, metni yapıştır ve yalnızca paylaşmak istediğin görseli ekle. Otomatik gönderim yok." data-en="2. Open your chat, paste the text and attach only the image you want to share. Nothing is sent automatically."></p>
+<div class="line"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a></div>
+<div id="api" hidden>
+<label><span data-tr="Doğrudan API bağlantısı" data-en="Direct API connection"></span><select id="provider"></select></label>
+<label><input id="consent" type="checkbox"><span data-tr="Metni ve seçili tüm görselleri sağlayıcıya göndermeyi kabul ediyorum. API ücreti doğabilir." data-en="Send the text and all selected images to this provider. API charges may apply."></span></label>
+<button type="button" id="send" class="" data-tr="Yerleşim önerisi iste" data-en="Request layout"></button></div>
+<label><span data-tr="3. Yanıtın tamamını buraya yapıştır" data-en="3. Paste the entire reply here"></span><textarea id="reply" maxlength="32000" rows="3"></textarea></label>
+<button type="button" id="review" class="" data-tr="Öneriyi incele" data-en="Review suggestion"></button>
+<div id="proposal" hidden><p id="summary"></p>
+<small data-tr="Uygularsan mevcut eşyalar ve hikâyeleri değişir." data-en="Applying replaces your objects and their stories."></small>
+<button type="button" id="apply" class="primary" data-tr="Öneriyi uygula" data-en="Use suggestion"></button></div>
+</details>
+</section>
+<section data-panel="2" hidden>
+<h1 data-tr="Eşyalarını yerleştir." data-en="Arrange your objects."></h1>
+<p data-tr="Bir eşya seç. Krokide duracağı yere dokun ya da kaydırıcıları kullan." data-en="Pick an object. Tap its place on the plan or use the sliders."></p>
+<div class="line"><select id="item-type"><option value="table" data-tr="Masa" data-en="Table"></option><option value="seat" data-tr="Koltuk" data-en="Seat"></option><option value="frame" data-tr="Tablo" data-en="Frame"></option><option value="plant" data-tr="Bitki" data-en="Plant"></option><option value="portal" data-tr="Geçit" data-en="Portal"></option></select><button type="button" id="add" class="" data-tr="+ Ekle" data-en="+ Add"></button></div>
+<label><span data-tr="Seçili eşya" data-en="Selected object"></span><select id="selected"></select></label>
+<canvas id="map" width="800" height="480" aria-label="Plan"></canvas>
+<div id="item-edit">
+<div class="pair"><label><span data-tr="Sol ↔ Sağ" data-en="Left ↔ Right"></span><input id="x" type="range" step="any"></label><label><span data-tr="Arka ↔ Ön" data-en="Back ↔ Front"></span><input id="z" type="range" step="any"></label></div>
+<label><span data-tr="Eşyanın adı" data-en="Object name"></span><input id="label" maxlength="80"></label>
+<label><span data-tr="Ziyaretçi dokunduğunda ne okusun?" data-en="What should visitors read on selection?"></span><textarea id="story" rows="2" maxlength="600"></textarea></label>
+<label id="prop-field"><span data-tr="Masanın üstü" data-en="On the table"></span><select id="prop"><option value="" data-tr="Boş" data-en="Empty"></option><option value="speaker" data-tr="Hoparlör" data-en="Speaker"></option><option value="interface" data-tr="Ses kartı" data-en="Audio interface"></option><option value="printer" data-tr="3B yazıcı" data-en="3D printer"></option></select></label>
+<label><span data-tr="Geçit adresi (isteğe bağlı)" data-en="Portal URL (optional)"></span><input id="target" type="url" placeholder="https://"></label>
+<div id="product"></div><button type="button" id="remove" class="" data-tr="Eşyayı kaldır" data-en="Remove object"></button></div>
+</section>
+<section data-panel="3" hidden>
+<h1 data-tr="Kapıyı aç." data-en="Open the door."></h1>
+<p data-tr="İçeride dolaş. Eşyaları ve bağlantıları kontrol et. Bu adım internette yayın yapmaz." data-en="Walk inside. Check your objects and links. This step keeps your room private."></p>
+<button type="button" id="visit" class="primary" data-tr="Odamı gez  ↗" data-en="Visit my room  ↗"></button>
+<label><span data-tr="Komşu mekânın adı" data-en="Neighbour’s name"></span><input id="link-label" maxlength="80" value="Nexus Atlas"></label>
+<label><span data-tr="Komşunun adresi (isteğe bağlı)" data-en="Neighbour URL (optional)"></span><input id="link-url" type="url" value="https://biyikgokhan.com/nexus/"></label>
+<div id="destinations"></div>
+<label><span data-tr="Kendi site adresin (varsa)" data-en="Your website (if available)"></span><input id="url" type="url" placeholder="https://"></label>
+<p id="warning"></p>
+<button type="button" id="save" class="" data-tr="Düzenlenebilir yedeği indir" data-en="Save editable backup"></button>
+<button type="button" id="download" class="primary" data-tr="Site ZIP’ini indir" data-en="Download site ZIP"></button>
+<details><summary data-tr="Siteyi nasıl paylaşırım?" data-en="How can I share it?"></summary>
+<p data-tr="Kendi HTTPS adresini yaz. ZIP’i aç. Gizli .well-known klasörü dahil içeriğini sitenin köküne yükle. Atlas kaydı ayrıca incelenir." data-en="Enter your HTTPS address. Extract the ZIP. Upload its contents, including the hidden .well-known folder, to your website root. Atlas listing requires separate review."></p>
+<button type="button" id="download-source" class="" data-tr="Kaynak kodunu indir" data-en="Download source code"></button></details>
+</section>
+</form>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="navigation"><button type="button" id="previous" class="" data-tr="← Geri" data-en="← Back"></button><button type="button" id="next" class="primary" data-tr="Devam →" data-en="Next →"></button></div>
+</section></main>
+<dialog id="tour"><div class="bar"><b>Nexus</b><button type="button" id="close" class="" data-tr="Düzenlemeye dön ×" data-en="Back to editor ×"></button></div><iframe title="Nexus" sandbox="allow-scripts"></iframe></dialog>
+<footer><span data-tr="Taslak bu sekmede kalır. Kapatmadan önce yedeğini indir." data-en="Drafts live in this tab. Save a backup before closing."></span> <a href="https://github.com/Biyikgokhan/nexus-kit" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+<script type="module" src="./main.js"></script></body></html>

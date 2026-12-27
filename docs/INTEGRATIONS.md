@@ -45,7 +45,7 @@ For Codex CLI: `codex mcp add nexus-interlink -- node /absolute/path/to/nexus-ki
 
 ## ChatGPT and other assistants
 
-In the wizard, download the AI design brief. Paste it into your chosen assistant and attach only photos/sketches you want that provider to receive. Ask for a complete `place.json`. Import the returned JSON into the wizard and review the layout. This works without a Nexus subscription or a Nexus-managed API key. Model output can be wrong; dimensions and rights remain the owner's decision.
+See the [four-step wizard](WIZARD.md) for a manual ChatGPT or Claude handoff using your own chat and an optional reference sheet. There is also an opt-in local API bridge. No chat cookies or passwords are needed. The portable editor works without a provider.
 
 ## Blender and other creative tools
 
